@@ -199,6 +199,7 @@ dt{color:var(--mut)}dd{margin:0}
 .lbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .lbl{display:flex;gap:10px;align-items:center;border:1px dashed var(--mut);border-radius:6px;padding:8px;background:#fff;color:#1f2328}.lbl .qrc svg{width:72px;height:72px;padding:0}.lbl .am{color:#59636e}
 @media(max-width:1000px){.almg{grid-template-columns:minmax(0,1fr);height:auto}.almg>div{height:340px}}
+.vsw{display:flex;margin:0 14px 8px;border:1px solid rgba(255,255,255,.2);border-radius:6px;overflow:hidden}.vsw button{flex:1;border:0;background:none;color:#c9d1d9;font:12px/1.2 inherit;font-family:inherit;padding:6px 4px;cursor:pointer}.vsw button.on{background:#1a67a3;color:#fff;font-weight:600}.vsw button:hover:not(.on){background:rgba(255,255,255,.08)}
 .kl{text-decoration:none;color:inherit;display:block}.kl:hover{border-color:var(--acc)}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
 .wh{display:flex;justify-content:space-between;align-items:center}.wh a{font-weight:400;font-size:13px;color:var(--acc)}
@@ -238,6 +239,7 @@ dt{color:var(--mut)}dd{margin:0}
 <script>
 {
 const IC={
+car:'<path d="M3 13l2.5-5h13l2.5 5v5H3zM3 13h18"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/>',
 home:'<path d="M3 11l9-7 9 7v9H3z"/>',
 list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
 board:'<rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="11"/><rect x="17" y="4" width="4" height="7"/>',
@@ -266,20 +268,28 @@ truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><
 const svg=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${IC[k]}</svg>`;
 const VIEWS=[
  ['estructura','Portfolio y proyectos','tree','Sextante'],
- ['inicio','Panel de control','home','Taller'],
- ['ordenes','Órdenes de trabajo','list','Taller'],
- ['tablero','Tablero de reparaciones','board','Taller'],
- ['salidas','Salidas de mecánicos','van','Taller'],
- ['flota','Flota de vehículos','fleet','Taller'],
- ['movil','App del mecánico','phone','Taller'],
- ['maquinas','Máquinas','mach','Taller'],
- ['cae','Documentación CAE','shield','Prevención'],
+ ['inicio','Panel de control','home','Taller','ind'],
+ ['ordenes','Órdenes de trabajo','list','Taller','ind'],
+ ['tablero','Tablero de reparaciones','board','Taller','ind'],
+ ['salidas','Salidas de mecánicos','van','Taller','ind'],
+ ['flota','Flota de vehículos','fleet','Taller','ind'],
+ ['movil','App del mecánico','phone','Taller','ind'],
+ ['maquinas','Máquinas','mach','Taller','ind'],
+ ['autoinicio','Panel de control','home','Taller','auto'],
+ ['citas','Cita previa y recepción','cal','Taller','auto'],
+ ['orauto','Órdenes de reparación','list','Taller','auto'],
+ ['puestos','Puestos de taller','board','Taller','auto'],
+ ['vehiculos','Vehículos','car','Taller','auto'],
+ ['presup','Presupuestos y resguardos','doc','Taller','auto'],
+ ['sustit','Coches de sustitución','key','Taller','auto'],
+ ['peritos','Peritaciones de seguros','shield','Taller','auto'],
+ ['cae','Documentación CAE','shield','Prevención','ind'],
  ['piezas','Inventario de piezas','box','Recambios'],
  ['pedidos','Pedidos a proveedor','cart','Recambios'],
  ['almacen','Almacén y ubicaciones','wh','Recambios'],
- ['contratos','Contratos de mantenimiento','cal','Contratos'],
- ['alquiler','Alquiler de máquinas','key','Contratos'],
- ['garantias','Garantías','shield','Contratos'],
+ ['contratos','Contratos de mantenimiento','cal','Contratos','ind'],
+ ['alquiler','Alquiler de máquinas','key','Contratos','ind'],
+ ['garantias','Garantías','shield','Contratos','ind'],
  ['albaranes','Albaranes','note','Facturación'],
  ['facturas','Facturas','bill','Facturación'],
  ['facprov','Facturas de proveedor','bill','Facturación'],
@@ -349,7 +359,13 @@ const CL=[
  {id:'C-004',n:'Montajes Vallecas',cif:'B87333444',dir:'C/ Real de Arganda 120, 28031 Madrid',tel:'913 555 902',mail:'obra@montajesvallecas.es',ct:'Iván Cano',pago:'Contado',dto:0},
  {id:'C-005',n:'Talleres Moreno',cif:'B28999000',dir:'C/ Mecánicos 7, 28914 Leganés',tel:'916 555 211',mail:'info@talleresmoreno.es',ct:'Paco Moreno',pago:'Transferencia 30 días',dto:0},
  {id:'C-006',n:'Eventos Madrid Sur',cif:'B86555666',dir:'C/ Escenario 22, 28906 Getafe',tel:'916 555 640',mail:'logistica@eventosmsur.es',ct:'Lucía Prado',pago:'Contado',dto:0},
- {id:'C-007',n:'Autos Getafe',cif:'B28777888',dir:'Av. Juan de la Cierva 40, 28902 Getafe',tel:'916 555 405',mail:'taller@autosgetafe.es',ct:'Óscar Vidal',pago:'Recibo 30 días',dto:2}
+ {id:'C-007',n:'Autos Getafe',cif:'B28777888',dir:'Av. Juan de la Cierva 40, 28902 Getafe',tel:'916 555 405',mail:'taller@autosgetafe.es',ct:'Óscar Vidal',pago:'Recibo 30 días',dto:2},
+ {id:'C-101',n:'Laura Gómez Ruiz',cif:'00000001R',dir:'C/ Mayor 12, 28801 Alcalá de Henares',tel:'600 000 101',mail:'cliente101@example.com',ct:'Particular',pago:'Contado (tarjeta)',dto:0,auto:1},
+ {id:'C-102',n:'Daniel Ortega Martín',cif:'00000002W',dir:'C/ Libreros 5, 28801 Alcalá de Henares',tel:'600 000 102',mail:'cliente102@example.com',ct:'Particular',pago:'Contado (Bizum)',dto:0,auto:1},
+ {id:'C-103',n:'Carmen Vidal Soto',cif:'00000003A',dir:'Av. de Guadalajara 40, 28805 Alcalá de Henares',tel:'600 000 103',mail:'cliente103@example.com',ct:'Particular',pago:'Contado (tarjeta)',dto:0,auto:1},
+ {id:'C-104',n:'Sergio Lozano Gil',cif:'00000004G',dir:'C/ Torrelaguna 8, 28806 Alcalá de Henares',tel:'600 000 104',mail:'cliente104@example.com',ct:'Autónomo (taxi)',pago:'Contado (tarjeta)',dto:0,auto:1},
+ {id:'C-105',n:'Reformas Alcalá S.L.',cif:'B00000105',dir:'C/ Industria 22, 28806 Alcalá de Henares',tel:'918 000 105',mail:'flota@example.com',ct:'Responsable de flota',pago:'Transferencia 30 días',dto:5,auto:1},
+ {id:'C-106',n:'Seguros Meseta',cif:'A00000106',dir:'Paseo de la Castellana 1, 28046 Madrid',tel:'910 000 106',mail:'siniestros@example.com',ct:'Tramitación de siniestros',pago:'Transferencia 30 días',dto:0,auto:1}
 ].map(c=>({...c,img:[{n:'fachada.jpg',demo:1}]}));
 const PV=[...new Set(P.map(p=>p.pv))].map((n,i)=>({id:'PR-'+String(i+1).padStart(3,'0'),n,cif:'B'+(80000000+i*1371713),tel:'91 555 '+String(300+i*37).padStart(3,'0')+' 0'+i,mail:'pedidos@'+n.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'').slice(0,14)+'.es',plazo:[2,3,5,7,1,10,4,2][i%8],min:[0,150,300,0,100,500,0,200][i%8],pago:i%2?'Transferencia 60 días':'Transferencia 30 días',img:[{n:'logo.png',demo:1}]}));
 const TEC=['Raúl P.','Ana G.','Luis M.'];
@@ -494,10 +510,10 @@ const machPic=k=>k==='car'
 
 let fold=new Set();
 function nav(){
- let g='',h=`<div class="modh"><span class="modi">${svg('wh')}</span><div><b>Taller</b><span>Elevadores y carretillas</span></div></div>`;const cur=(VIEWS.find(v=>v[0]===view)||[])[3];
- for(const [k,l,i,gr] of VIEWS){
+ let g='',h=`<div class="modh"><span class="modi">${svg('wh')}</span><div><b>Taller</b><span>${VERT==='auto'?'Automoción':'Elevadores y carretillas'}</span></div></div><div class="vsw" role="group" aria-label="Vertical"><button data-vert="ind" class="${VERT==='ind'?'on':''}">Elevadores y carretillas</button><button data-vert="auto" class="${VERT==='auto'?'on':''}">Automoción</button></div>`;const cur=(VIEWS.find(v=>v[0]===view)||[])[3];
+ for(const [k,l,i,gr,vt] of VIEWS){if(vt&&vt!==VERT)continue;
   if(gr!==g){if(g)h+='</div>';const cl=fold.has(gr)&&gr!==cur;h+=`<button class="grp" data-grp="${gr}" aria-expanded="${!cl}">${gr}<span>${cl?'▸':'▾'}</span></button><div class="gi ${cl?'cl':''}">`;g=gr}
-  const n=k==='ordenes'?OT.filter(o=>o.st!=='done').length:k==='piezas'?P.filter(low).length:'';
+  const n=k==='orauto'?ORA.filter(ACT).length:k==='ordenes'?OT.filter(o=>o.st!=='done').length:k==='piezas'?P.filter(low).length:'';
   h+=`<a href="#${k}" class="${view===k?'on':''}">${svg(i)}<span>${l}</span>${n?`<span class="n">${n}</span>`:''}</a>`;
  }
  $('#nav').innerHTML=h+'</div>';
@@ -922,7 +938,7 @@ function amPanel(m){const p=amAc(m)/m.co;const v=venta[m.id]??Math.round(Math.ma
  <tr><td>213 Maquinaria</td><td></td><td class="r">${eur(m.co)}</td></tr><tr><td>477 IVA repercutido</td><td></td><td class="r">${eur(v*IVA)}</td></tr>${res>=0?`<tr><td>771 Beneficios procedentes del inmovilizado material</td><td></td><td class="r">${eur(res)}</td></tr>`:''}</tbody></table></div>
  <button class="btn go" data-act="vender" style="margin-top:10px">Vender y emitir factura</button>`}</aside>`}
 function vEstructura(){
- const P3=[['Talleres mecánicos','Rama de extensiones para talleres de maquinaria',[['Taller · Elevadores y carretillas','Este mockup',['Órdenes de trabajo','Salidas','Flota','App del mecánico','Máquinas','Documentación CAE','Contratos','Alquiler','Recambios','Almacén y ubicaciones','Facturación','Contabilidad y tesorería','Garantías','Facturas de proveedor','Maestros'],'En diseño']]],
+ const P3=[['Talleres mecánicos','Rama de extensiones para talleres de maquinaria',[['Taller · Elevadores y carretillas','Este mockup',['Órdenes de trabajo','Salidas','Flota','App del mecánico','Máquinas','Documentación CAE','Contratos','Alquiler','Recambios','Almacén y ubicaciones','Facturación','Contabilidad y tesorería','Garantías','Facturas de proveedor','Maestros'],'En diseño'],['Taller · Automoción','Vertical para talleres de coches sobre el mismo núcleo',['Cita previa','Recepción y resguardo','Órdenes de reparación','Presupuestos','Puestos','Vehículos','Coches de sustitución','Peritaciones','Garantía legal'],'En diseño']]],
   ['Empleo','Rama de extensiones para la búsqueda de trabajo',[['Búsqueda de empleo','Extensión ya publicada en tu web',['Ofertas de LinkedIn','Tablero de candidaturas','Recordatorios','Importación desde Gmail'],'En uso']]],
   ['Recursos humanos','Rama para gestión de personas',[['Gestión de RRHH','Propuesta: compartiría mecánicos, documentación PRL y partes de horas',['Fichas de empleado','Vacaciones y ausencias','Formación y PRL','Fichaje'],'Idea']]]];
  return head('Portfolio y proyectos','Sextante · Cómo se registraría en OpenProject')+
@@ -1006,7 +1022,7 @@ const PGC=`1|Financiación básica;10|Capital;100|Capital social;11|Reservas y o
 const SUB=[['10000000','Capital social'],['11300000','Reservas voluntarias'],['12900000','Resultado del ejercicio'],['17000000','Préstamo bancario a largo plazo'],['21300000','Maquinaria de alquiler'],['21800000','Furgonetas y camión portamáquinas'],['28130000','Amortización acumulada de maquinaria'],['28180000','Amortización acumulada de elementos de transporte'],['30000000','Mercaderías: recambios'],
  ['40000099','Proveedores varios (histórico)'],['41000001','Inmobiliaria Nave Sur S.L.'],['41000002','Comercializadora eléctrica'],['41000003','Aseguradora de la flota'],['43000099','Clientes varios (histórico)'],['46500000','Remuneraciones pendientes de pago'],['47200021','IVA soportado 21 %'],['47510000','Retenciones IRPF practicadas'],['47600000','Seguridad Social acreedora'],['47700021','IVA repercutido 21 %'],
  ['57000000','Caja'],['57200001','Banco principal c/c'],['57200002','Banco secundario c/c'],['60000000','Compras de recambios'],['62100000','Alquiler de la nave'],['62500000','Primas de seguros'],['62600000','Comisiones bancarias'],['62800000','Suministros'],['62900000','Otros servicios'],['64000000','Sueldos y salarios'],['64200000','Seguridad Social a cargo de la empresa'],['67100000','Pérdidas procedentes del inmovilizado material'],['68100000','Amortización del inmovilizado material'],
- ['70000000','Ventas de recambios'],['70500001','Reparaciones y mano de obra'],['70500002','Alquiler de maquinaria'],['70500003','Contratos de mantenimiento'],['77100000','Beneficios procedentes del inmovilizado material'],['66200000','Intereses de préstamos'],['46000000','Anticipos de remuneraciones'],['47500000','Hacienda Pública, acreedora por IVA'],['60800000','Devoluciones y abonos de proveedores'],['62200000','Reparaciones y conservación'],['62300000','Servicios de profesionales independientes'],['49990000','Provisión por garantías'],['69500000','Dotación a la provisión por garantías']];
+ ['70000000','Ventas de recambios'],['70500001','Reparaciones y mano de obra'],['70500002','Alquiler de maquinaria'],['70500003','Contratos de mantenimiento'],['70500004','Reparación de vehículos (automoción)'],['77100000','Beneficios procedentes del inmovilizado material'],['66200000','Intereses de préstamos'],['46000000','Anticipos de remuneraciones'],['47500000','Hacienda Pública, acreedora por IVA'],['60800000','Devoluciones y abonos de proveedores'],['62200000','Reparaciones y conservación'],['62300000','Servicios de profesionales independientes'],['49990000','Provisión por garantías'],['69500000','Dotación a la provisión por garantías']];
 CL.forEach((c,i)=>SUB.push(['430'+String(i+1).padStart(5,'0'),c.n]));PV.forEach((p,i)=>SUB.push(['400'+String(i+1).padStart(5,'0'),p.n]));SUB.sort((a,b)=>a[0]<b[0]?-1:1);
 const SUBX=[];
 const cliSub=n=>'430'+String(CL.findIndex(c=>c.n===n)+1).padStart(5,'0');
@@ -1027,7 +1043,7 @@ const EXTR=[{f:'30/11/2026',c:'TRANSF. LOGISTICA HENARES SL F-2026-0410',k:'cobr
 let selRec=new Set(), selPag=new Set(), xmlFor=null, conTab='cobros', estTab='balance', planOpen=new Set(['4','43','5','57']), planQ='', selAcc=null, myc='57200001', ssl=3, dper='4T';
 let nas={f:'2026-12-04',c:'',l:[['','',''],['','','']]};
 const facTot=fc=>{const b=Math.abs(facBase(fc));return r2(b+r2(b*IVA))};
-const lnAcc=t=>/^Venta de máquina/.test(t)?'sale':/^Alquiler|^Seguro de daños|^Horas de uso|^Transporte/.test(t)?'70500002':/^Cuota/.test(t)?'70500003':'70500001';
+const lnAcc=t=>/^Venta de máquina/.test(t)?'sale':/^Mano de obra:/.test(t)?'70500004':/^Recambio:/.test(t)?'70000000':/^Alquiler|^Seguro de daños|^Horas de uso|^Transporte/.test(t)?'70500002':/^Cuota/.test(t)?'70500003':'70500001';
 const amAt=(m,t)=>Math.min(m.co,m.co/(VU*12)*Math.max(0,Math.round((pd(t)-pd(m.cp))/2.63e9)));
 function J(){const L=[];const A=(f,c,doc,l,src)=>L.push({f,c,doc,src:src||'',l:l.filter(x=>x&&(r2(x[1]||0)||r2(x[2]||0))).map(x=>[x[0],r2(x[1]||0),r2(x[2]||0)])});
  const coM=AM.reduce((s,m)=>s+m.co,0),a25=r2(AM.reduce((s,m)=>s+amAt(m,'31/12/2025'),0));
@@ -1233,7 +1249,165 @@ function vFacprov(){const pend=FR.filter(x=>x.st==='Pendiente'&&!x.ab);const sin
   <button class="btn go" data-act="frsave" style="width:100%;margin-top:10px" ${okN?'':'disabled'}>Registrar y contabilizar</button></div></div>`}</div>
  <p class="note">Cada factura se casa con su pedido y su recepción: si el importe no coincide, se avisa antes de contabilizar. El pago sale por transferencia SEPA desde Tesorería.</p>`}
 
-const R={garantias:vGarantias,facprov:vFacprov,contabilidad:vConta,plan:vPlan,diario:vDiario,mayor:vMayor,estados:vEstados,tesoreria:vTesoreria,almacen:vAlmacen,estructura:vEstructura,contratos:vContratos,alquiler:vAlquiler,cae:vCae,flota:vFlota,movil:vMovil,albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
+const TAR=52, MEC=['Marta L.','Iván R.','Óscar P.','Nerea S.'];
+const PUE=[['E1','Elevador 1'],['E2','Elevador 2'],['E3','Elevador 3'],['E4','Elevador 4 · ITV y alineación'],['DIAG','Diagnosis'],['CHAPA','Chapa y pintura']];
+const AST={'Recepción':'s-new','Diagnóstico':'s-diag','Esperando aceptación':'s-wait','Esperando perito':'s-wait','En reparación':'s-rep','Esperando pieza':'s-bad','Terminada':'s-done','Entregada':'s-done'};
+const ACT=o=>o.st!=='Entregada';
+const COMB=['Vacío','1/8','1/4','3/8','1/2','5/8','3/4','7/8','Lleno'];
+const DMT=['Rayadura','Abolladura','Rotura','Desconchón de pintura','Luna con impacto'];
+const VEH=[
+ {mat:'4821 LBT',vin:'VF3LBYHZRMS012345',mar:'Peugeot',mod:'308 1.5 BlueHDi 130',a:2021,km:68420,cli:'Laura Gómez Ruiz',comb:'Diésel',itv:'12/03/2027',col:'9aa0a6',rev:75000},
+ {mat:'7712 KXD',vin:'WVWZZZAWZKY098765',mar:'Volkswagen',mod:'Polo 1.0 TSI',a:2019,km:91200,cli:'Daniel Ortega Martín',comb:'Gasolina',itv:'20/12/2026',col:'c62828',rev:105000},
+ {mat:'3318 JHG',vin:'VF15RBF0A56123456',mar:'Renault',mod:'Clio 1.5 dCi',a:2016,km:158900,cli:'Daniel Ortega Martín',comb:'Diésel',itv:'08/06/2027',col:'f2f2f2',rev:165000},
+ {mat:'2290 MHF',vin:'VSSZZZKJZPR456789',mar:'Seat',mod:'Arona 1.0 TSI',a:2023,km:24310,cli:'Carmen Vidal Soto',comb:'Gasolina',itv:'14/04/2027',col:'1e5aa8',rev:30000},
+ {mat:'5507 LSP',vin:'WF0XXXTTGXNY11223',mar:'Ford',mod:'Transit Custom 2.0 TDCi',a:2022,km:142800,cli:'Reformas Alcalá S.L.',comb:'Diésel',itv:'11/12/2026',col:'ffffff',rev:150000},
+ {mat:'6634 LSP',vin:'WF0XXXTTGXNY11298',mar:'Ford',mod:'Transit Custom 2.0 TDCi',a:2022,km:131050,cli:'Reformas Alcalá S.L.',comb:'Diésel',itv:'11/12/2026',col:'ffffff',rev:135000},
+ {mat:'9043 MBN',vin:'JTDKB3FU803012345',mar:'Toyota',mod:'Corolla 1.8 Hybrid',a:2022,km:286400,cli:'Sergio Lozano Gil',comb:'Híbrido',itv:'15/01/2027',col:'1f2328',rev:300000}];
+const veh=m=>VEH.find(v=>v.mat===m);
+const BAR=[['Revisión de mantenimiento (aceite y filtros)',1.2],['Sustitución pastillas de freno delanteras',.8],['Sustitución discos y pastillas delanteros',1.6],['Diagnosis electrónica',.5],['Sustitución kit de embrague',5.5],['Sustitución kit de distribución',4.2],['Cambio de 4 neumáticos y equilibrado',.8],['Alineación de dirección',.6],['Carga de aire acondicionado',.7],['Pre-ITV: luces, frenos y emisiones',.6],['Revisión de ruido de embrague',1]];
+const CAT=[['Aceite 5W30 (5 L)',42],['Filtro de aceite',12.5],['Filtro de aire',18.9],['Filtro de habitáculo',16.4],['Juego de pastillas delanteras',48.6],['Discos de freno delanteros (par)',96],['Kit de embrague con volante bimasa',612],['Neumático 205/55 R16 (unidad)',78],['Escobillas limpiaparabrisas (par)',24],['Gas refrigerante R1234yf (carga)',65],['Bombilla H7',8.9],['Refrigerante (5 L)',29.9]];
+const ORA=[
+ {id:'OR-2026-0398',mat:'9043 MBN',f:'09/10/2026',km:277950,comb:4,mot:'Sustitución de bomba de agua',st:'Entregada',ent:'10/10/2026',kmS:278100,lin:[{t:'mo',c:'Sustitución bomba de agua y purgado',bar:2.4,h:2.2},{t:'pz',c:'Bomba de agua',n:1,p:164}],pres:{st:'Aceptado',f:'09/10/2026'},resg:{f:'09/10/2026',h:'08:40'},dm:[],fac:['F-2026-0371']},
+ {id:'OR-2026-0401',mat:'7712 KXD',f:'11/11/2026',km:90040,comb:3,mot:'Patina el embrague',st:'Entregada',ent:'13/11/2026',kmS:90100,lin:[{t:'mo',c:'Sustitución kit de embrague',bar:5.5,h:6},{t:'pz',c:'Kit de embrague con volante bimasa',n:1,p:612}],pres:{st:'Aceptado',f:'11/11/2026'},resg:{f:'11/11/2026',h:'09:05'},dm:[],fac:['F-2026-0389']},
+ {id:'OR-2026-0409',mat:'6634 LSP',f:'01/12/2026',km:131050,comb:5,mot:'Neumáticos y alineado',st:'Terminada',pue:null,mec:'Óscar P.',lin:[{t:'mo',c:'Cambio de 4 neumáticos y equilibrado',bar:.8,h:.9},{t:'mo',c:'Alineación de dirección',bar:.6,h:.5},{t:'pz',c:'Neumático 215/65 R16C (unidad)',n:4,p:96}],pres:{st:'Aceptado',f:'01/12/2026'},resg:{f:'01/12/2026',h:'08:10'},dm:[],obj:''},
+ {id:'OR-2026-0412',mat:'7712 KXD',f:'03/12/2026',km:91200,comb:2,mot:'Ruido al pisar el embrague',st:'Diagnóstico',pue:'E2',mec:'Iván R.',lin:[{t:'mo',c:'Revisión de ruido de embrague',bar:1,h:.6}],pres:null,resg:{f:'03/12/2026',h:'17:20'},dm:[],obj:'Silla infantil en asiento trasero'},
+ {id:'OR-2026-0413',mat:'4821 LBT',f:'04/12/2026',km:68420,comb:6,mot:'Revisión 70.000 km y pastillas',st:'En reparación',pue:'E1',mec:'Marta L.',lin:[{t:'mo',c:'Revisión de mantenimiento (aceite y filtros)',bar:1.2,h:1},{t:'pz',c:'Aceite 5W30 (5 L)',n:1,p:42},{t:'pz',c:'Filtro de aceite',n:1,p:12.5},{t:'pz',c:'Filtro de aire',n:1,p:18.9},{t:'pz',c:'Filtro de habitáculo',n:1,p:16.4},{t:'mo',c:'Sustitución pastillas de freno delanteras',bar:.8,h:0},{t:'pz',c:'Juego de pastillas delanteras',n:1,p:48.6}],pres:{st:'Aceptado',f:'04/12/2026',h:'08:20'},resg:{f:'04/12/2026',h:'08:15'},dm:[{part:'Paragolpes delantero',tipo:'Rayadura'}],obj:''},
+ {id:'OR-2026-0414',mat:'9043 MBN',f:'04/12/2026',km:286400,comb:3,mot:'Pérdida de refrigerante',st:'Esperando aceptación',pue:'DIAG',mec:'Nerea S.',lin:[{t:'mo',c:'Diagnosis y prueba de presión del circuito',bar:.5,h:.5},{t:'pz',c:'Manguito inferior del radiador',n:1,p:38.2},{t:'mo',c:'Sustitución de manguito y purgado',bar:.9,h:0},{t:'pz',c:'Refrigerante (5 L)',n:1,p:29.9}],pres:{st:'Enviado',f:'04/12/2026',h:'10:05'},resg:{f:'04/12/2026',h:'09:00'},dm:[],obj:'Taxímetro y datáfono'},
+ {id:'OR-2026-0415',mat:'2290 MHF',f:'02/12/2026',km:24310,comb:4,mot:'Golpe lateral derecho (siniestro)',st:'Esperando perito',pue:'CHAPA',mec:null,seg:1,lin:[{t:'mo',c:'Reparación de puerta delantera derecha',bar:3.5,h:0},{t:'mo',c:'Pintura de puerta (baremo de pintura)',bar:2.8,h:0},{t:'pz',c:'Retrovisor exterior derecho completo',n:1,p:186},{t:'pz',c:'Material de pintura',n:1,p:94}],pres:null,resg:{f:'02/12/2026',h:'12:30'},dm:[{part:'Puerta delantera derecha',tipo:'Abolladura'},{part:'Retrovisor derecho',tipo:'Rotura'}],obj:''},
+ {id:'OR-2026-0416',mat:'5507 LSP',f:'04/12/2026',km:142800,comb:4,mot:'Pre-ITV',st:'Recepción',pue:null,mec:null,lin:[{t:'mo',c:'Pre-ITV: luces, frenos y emisiones',bar:.6,h:0}],pres:null,dm:[],obj:''}];
+const CITAS=[
+ {f:'04/12/2026',h:'08:00',mat:'4821 LBT',mot:'Revisión 70.000 km y pastillas',hb:2,st:'Recibido',or:'OR-2026-0413'},
+ {f:'04/12/2026',h:'09:00',mat:'9043 MBN',mot:'Pérdida de refrigerante',hb:1.4,st:'Recibido',or:'OR-2026-0414'},
+ {f:'04/12/2026',h:'09:30',mat:'5507 LSP',mot:'Pre-ITV',hb:.6,st:'Recibido',or:'OR-2026-0416'},
+ {f:'04/12/2026',h:'11:00',mat:'3318 JHG',mot:'Cambio de 4 neumáticos y equilibrado',bar:'Cambio de 4 neumáticos y equilibrado',hb:.8,st:'Pendiente'},
+ {f:'04/12/2026',h:'16:00',mat:'6634 LSP',mot:'Recogida del vehículo (OR-2026-0409)',hb:0,st:'Pendiente',ent:1},
+ {f:'07/12/2026',h:'08:30',mat:'7712 KXD',mot:'Pre-ITV antes del 20/12',bar:'Pre-ITV: luces, frenos y emisiones',hb:.6,st:'Pendiente'},
+ {f:'07/12/2026',h:'10:00',mat:'6634 LSP',mot:'Pre-ITV',bar:'Pre-ITV: luces, frenos y emisiones',hb:.6,st:'Pendiente'},
+ {f:'09/12/2026',h:'08:00',mat:'9043 MBN',mot:'Revisión 290.000 km',bar:'Revisión de mantenimiento (aceite y filtros)',hb:1.2,st:'Pendiente'}];
+const CS=[{id:'CS-01',mat:'8812 LGD',mod:'Dacia Sandero 1.0',km:41200,st:'Prestado',or:'OR-2026-0414',sal:'04/12/2026'},{id:'CS-02',mat:'0455 LMR',mod:'Seat Ibiza 1.0',km:33800,st:'Prestado',or:'OR-2026-0415',sal:'02/12/2026'},{id:'CS-03',mat:'1907 MCC',mod:'Renault Clio 1.0 TCe',km:12650,st:'Disponible',or:null}];
+const PER=[{id:'SIN-2026-031',or:'OR-2026-0415',cia:'Seguros Meseta',pol:'MT-88412',exp:'EXP-552190',perito:'Andrés Cano',f:'02/12/2026',vis:'07/12/2026',st:'Pendiente de peritar',imp:null,fr:300},
+ {id:'SIN-2026-027',or:null,mat:'9043 MBN',c:'Sustitución de parabrisas',cia:'Seguros Meseta',pol:'MT-70219',exp:'EXP-549877',perito:'Andrés Cano',f:'21/10/2026',st:'Cobrado',imp:412,fr:0}];
+let VERT='ind', selOr=null, orF='act', citaDia='04/12/2026', selVeh=null, preTab='pre', selPre=null, nc={mat:'',f:'07/12/2026',h:'08:00',m:''};
+const autoPill=s=>`<span class="pill ${AST[s]}">${s}</span>`;
+const nf=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2});
+const orBase=o=>o.gar?0:r2(o.lin.reduce((s,l)=>s+(l.t==='mo'?l.bar*TAR:l.n*l.p),0));
+const orTot=o=>r2(orBase(o)*(1+IVA));
+const nOr=()=>'OR-2026-0'+(Math.max(...ORA.map(o=>+o.id.slice(-3)))+1);
+const valid12=f=>{const d=pd(f);let n=0;while(n<12){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return fd(d)};
+function garAuto(o){const prev=ORA.filter(x=>x.mat===o.mat&&x.id!==o.id&&x.st==='Entregada'&&pd(x.ent)<=pd(o.f)).sort((a,b)=>pd(b.ent)-pd(a.ent))[0];if(!prev)return null;
+ const hasta=addMo(prev.ent,3),km=o.km-prev.kmS,enT=pd(o.f)<=pd(hasta),enK=km<=2000;
+ return {prev,hasta,km,ok:enT&&enK,why:enT&&enK?`Dentro de la garantía de ${prev.id} (${prev.mot.toLowerCase()}): ${nf(km)} km de 2.000 y hasta el ${hasta}`:!enT?`Fuera de garantía: la de ${prev.id} venció el ${hasta}`:`Fuera de garantía: ${nf(km)} km desde ${prev.id}, por encima de 2.000 km`}}
+function setVert(v){VERT=v;$('.proj').textContent='Sextante › Talleres mecánicos › Taller · '+(v==='auto'?'Automoción':'Elevadores y carretillas');$('#hsearch').placeholder=v==='auto'?'Buscar matrícula, OR, cliente…':'Buscar OT, máquina, pieza…'}
+
+function vAutoInicio(){const act=ORA.filter(ACT);const hoy=CITAS.filter(c=>c.f===HOY);const pres=act.filter(o=>o.st==='Esperando aceptación');const listos=act.filter(o=>o.st==='Terminada');const ocup=PUE.filter(p=>act.some(o=>o.pue===p[0])).length;const csf=CS.filter(c=>c.st==='Prestado').length;
+ const K=(href,v,l,c)=>`<a class="kpi kl" href="#${href}"><b ${c?`style="color:var(--${c})"`:''}>${v}</b><span>${l}</span></a>`;
+ const W=(t,href,body)=>`<div class="box"><h2 class="wh">${t}${href?`<a href="#${href}">Ver</a>`:''}</h2><div class="in">${body}</div></div>`;
+ const by=Object.keys(AST).filter(s=>s!=='Entregada').map(s=>[s,act.filter(o=>o.st===s).length]);const mo=Math.max(1,...by.map(b=>b[1]));
+ const fdia=FAC.filter(x=>x.f===HOY&&ORA.some(o=>(o.fac||[]).includes(x.id))).reduce((s,x)=>s+facBase(x),0);
+ const av=[...act.filter(o=>o.st==='Esperando pieza').map(o=>['orauto',`${o.id} (${o.mat}) parada esperando pieza`,'bad']),
+  ...act.filter(o=>{const g=garAuto(o);return g&&g.ok&&!o.gar}).map(o=>['orauto',`${o.id} (${o.mat}): posible garantía legal de ${garAuto(o).prev.id}`,'warn']),
+  ...pres.map(o=>['presup',`Presupuesto de ${o.id} (${o.mat}) sin respuesta del cliente`,'warn']),
+  ...PER.filter(p=>p.st==='Pendiente de peritar').map(p=>['peritos',`${p.id}: visita del perito de ${p.cia} el ${p.vis}`,'warn']),
+  ...VEH.filter(v=>dd(v.itv)>=0&&dd(v.itv)<=30).map(v=>['vehiculos',`ITV de ${v.mat} (${v.mar} ${v.mod.split(' ')[0]}) el ${v.itv}: ofrecer pre-ITV`,'warn']),
+  ...VEH.filter(v=>v.rev-v.km<=2000).map(v=>['vehiculos',`${v.mat}: revisión de ${nf(v.rev)} km cerca (${nf(v.km)} km)`,'warn'])];
+ return head('Panel de control','Taller · Automoción · viernes 4 de diciembre de 2026')+
+ `<div class="kpis">${K('orauto',act.length,'Vehículos en el taller')}${K('citas',hoy.length,`Citas hoy · ${hoy.filter(c=>c.st==='Pendiente').length} por llegar`)}${K('presup',pres.length,'Presupuestos esperando respuesta',pres.length?'warn':'')}${K('orauto',listos.length,'Listos para entregar','ok')}${K('puestos',`${ocup}/${PUE.length}`,'Puestos ocupados')}${K('sustit',`${csf}/${CS.length}`,'Coches de sustitución fuera')}${K('facturas',eur(fdia).replace(/,\d+/,''),'Facturado hoy en automoción (base)')}</div>
+ <div class="dash">${W('Citas de hoy','citas',hoy.map(c=>`<div class="dl2"><span class="pill ${c.st==='Recibido'?'s-done':c.st==='Pendiente'?'s-new':'s-bad'}">${c.h}</span><div><b>${c.mat}</b> · ${veh(c.mat).cli}<div class="am">${c.mot}</div></div></div>`).join(''))}
+ ${W('Vehículos por estado','orauto',by.map(([s,n])=>`<div class="row"><span>${s}</span><div class="track"><i style="width:${n/mo*100}%"></i></div><span style="text-align:right">${n}</span></div>`).join(''))}
+ ${W('Puestos de taller','puestos',PUE.map(p=>{const o=act.find(x=>x.pue===p[0]);return `<div class="dl2"><span class="pill ${o?'s-rep':'s-new'}">${p[0]}</span><div>${o?`<b>${o.mat}</b> · ${o.mot}<div class="am">${o.mec||'Sin mecánico asignado'}</div>`:'<span class="am">Libre</span>'}</div></div>`}).join(''))}
+ ${W('Avisos','',`<div class="avs">${av.map(a=>`<a class="av2 ${a[2]==='bad'?'bad':''}" href="#${a[0]}">${a[1]}</a>`).join('')||'<p class="note" style="margin:0">Sin avisos.</p>'}</div>`)}</div>`}
+
+function vCitas(){const dias=[...new Set(CITAS.map(c=>c.f))].sort((a,b)=>pd(a)-pd(b));const L=CITAS.filter(c=>c.f===citaDia).sort((a,b)=>a.h.localeCompare(b.h));const carga=L.reduce((s,c)=>s+(c.hb||0),0),cap=MEC.length*8;const dn=d=>['dom','lun','mar','mié','jue','vie','sáb'][pd(d).getDay()]+' '+d.slice(0,5);
+ return head('Cita previa y recepción','Automoción · Agenda del taller y entrada de vehículos')+
+ `<div class="bar"><span class="seg">${dias.map(d=>`<button data-cdia="${d}" class="${d===citaDia?'on':''}">${d===HOY?'Hoy':dn(d)}</button>`).join('')}</span><span class="note" style="margin:0">Carga prevista: ${nf(carga)} h de ${cap} h disponibles (${MEC.length} mecánicos)</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Hora</th><th>Matrícula</th><th>Vehículo</th><th>Cliente</th><th>Motivo</th><th class="r">Horas</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(c=>{const v=veh(c.mat),i=CITAS.indexOf(c);return `<tr><td>${c.h}</td><td class="id">${c.mat}</td><td>${v.mar} ${v.mod}</td><td>${v.cli}</td><td>${c.mot}</td><td class="r">${nf(c.hb||0)}</td><td><span class="pill ${c.st==='Recibido'||c.st==='Entregado'?'s-done':c.st==='Pendiente'?'s-new':'s-bad'}">${c.st}</span></td><td style="white-space:nowrap">${c.st==='Pendiente'&&c.f===HOY?(c.ent?`<a class="btn" href="#orauto" data-or="OR-2026-0409">Entregar</a>`:`<button class="btn go" data-recibir="${i}">Recibir vehículo</button>`)+`<button class="btn" data-noshow="${i}">No se presentó</button>`:c.st==='Pendiente'?`<button class="btn" data-sms="${i}">Recordatorio SMS</button>`:c.or?`<a class="id" href="#orauto" data-or="${c.or}">${c.or}</a>`:''}</td></tr>`}).join('')||'<tr><td colspan="8">Sin citas.</td></tr>'}</tbody></table></div>
+ <div class="box" style="margin-top:14px;max-width:760px"><h2>Nueva cita</h2><div class="in"><div class="bar" style="margin:0"><select id="a_cv" aria-label="Vehículo"><option value="">Vehículo…</option>${VEH.map(v=>`<option value="${v.mat}" ${nc.mat===v.mat?'selected':''}>${v.mat} · ${v.mar} ${v.mod.split(' ')[0]} · ${v.cli}</option>`).join('')}</select><select id="a_cf" aria-label="Día">${['04/12/2026','07/12/2026','08/12/2026','09/12/2026','10/12/2026'].map(d=>`<option ${nc.f===d?'selected':''}>${d}</option>`).join('')}</select><input id="a_ch" type="time" value="${nc.h}" aria-label="Hora"><select id="a_cm" aria-label="Trabajo">${BAR.map(b=>`<option ${nc.m===b[0]?'selected':''}>${b[0]}</option>`).join('')}</select><button class="btn go" data-act="acita">Dar cita</button></div></div></div>
+ <p class="note">El cliente pide cita por teléfono, web o WhatsApp y recibe un recordatorio por SMS el día antes. Al recibir el vehículo se abre la orden de reparación y se firma el resguardo de depósito.</p>`}
+
+function vOrauto(){const L=ORA.filter(o=>orF==='act'?ACT(o):orF==='all'?1:o.st===orF).sort((a,b)=>b.id.localeCompare(a.id));const o=selOr&&ORA.find(x=>x.id===selOr);
+ return head('Órdenes de reparación','Automoción · Vehículos en el taller')+
+ `<div class="bar"><span class="seg">${[['act','En el taller'],['Terminada','Listos'],['Entregada','Entregados'],['all','Todos']].map(([k,l])=>`<button data-orf="${k}" class="${orF===k?'on':''}">${l}</button>`).join('')}</span></div>
+ <div class="split ${o?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th>OR</th><th>Entrada</th><th>Matrícula</th><th>Vehículo</th><th>Cliente</th><th>Motivo</th><th>Puesto</th><th class="r">Total</th><th>Estado</th></tr></thead><tbody>${L.map(x=>{const v=veh(x.mat);return `<tr data-or="${x.id}" class="${selOr===x.id?'sel':''}"><td class="id">${x.id}</td><td>${x.f}</td><td>${x.mat}</td><td>${v.mar} ${v.mod}</td><td>${v.cli}</td><td>${x.mot}</td><td>${x.pue||'—'}</td><td class="r">${x.lin.length?eur(orTot(x)):'—'}</td><td>${autoPill(x.st)}${x.gar?' <span class="pill s-done">Garantía</span>':''}${x.seg?' <span class="pill s-diag">Seguro</span>':''}</td></tr>`}).join('')||'<tr><td colspan="9">No hay órdenes.</td></tr>'}</tbody></table></div>${o?orDet(o):''}</div>`}
+
+function orLines(o,ed,doc){const mo=o.lin.filter(l=>l.t==='mo'),pzs=o.lin.filter(l=>l.t==='pz');const bh=mo.reduce((s,l)=>s+l.bar,0),rh=mo.reduce((s,l)=>s+l.h,0),pzT=pzs.reduce((s,l)=>s+l.n*l.p,0);
+ return `<table class="dl" style="width:100%"><thead><tr><th>Trabajo o pieza</th><th class="r">Baremo/uds.</th>${doc?'':'<th class="r">Real</th>'}<th class="r">Importe</th>${ed?'<th></th>':''}</tr></thead><tbody>${o.lin.map((l,i)=>`<tr><td>${l.c}</td><td class="r">${l.t==='mo'?nf(l.bar)+' h':l.n}</td>${doc?'':`<td class="r">${l.t==='mo'?(ed&&o.st!=='Recepción'?`<input data-ah="${i}" type="number" step=".1" min="0" value="${l.h}" style="width:60px" aria-label="Horas reales">`:nf(l.h)+' h'):''}</td>`}<td class="r">${eur(l.t==='mo'?l.bar*TAR:l.n*l.p)}</td>${ed?`<td><button class="x" style="float:none;width:26px;height:26px;font-size:16px" data-adel="${i}" aria-label="Quitar">×</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${ed?5:doc?3:4}">Sin trabajos todavía.</td></tr>`}</tbody></table>
+ <div class="tot" style="margin-top:6px"><div><span>Mano de obra · ${nf(bh)} h de baremo × ${eur(TAR)}</span><span>${eur(bh*TAR)}</span></div><div><span>Recambios</span><span>${eur(pzT)}</span></div>${o.gar?'<div><span>Garantía legal aplicada</span><span>−'+eur(bh*TAR+pzT)+'</span></div>':''}<div><span>IVA 21 %</span><span>${eur(orBase(o)*IVA)}</span></div><div class="big"><span>Total</span><span>${eur(orTot(o))}</span></div></div>
+ ${rh&&!doc?`<p class="note" style="margin:4px 0 0">Horas reales ${nf(rh)} h de ${nf(bh)} h de baremo: eficiencia ${Math.round(bh/rh*100)} %.</p>`:''}`}
+function orDet(o){const v=veh(o.mat),g=garAuto(o),per=PER.find(p=>p.or===o.id),cs=CS.find(c=>c.or===o.id&&c.st==='Prestado');const rec=o.st==='Recepción',ed=['Recepción','Diagnóstico','En reparación'].includes(o.st);
+ const freeP=PUE.filter(p=>p[0]===o.pue||!ORA.some(x=>ACT(x)&&x.pue===p[0]));
+ let acc='';
+ if(rec)acc=`<h3>Recepción del vehículo</h3><div class="bar" style="margin-bottom:6px"><div class="fld" style="margin:0"><label for="a_km">Kilómetros</label><input id="a_km" type="number" value="${o.km}" style="width:110px"></div><div class="fld" style="margin:0"><label for="a_cb">Combustible</label><select id="a_cb">${COMB.map((c,i)=>`<option value="${i}" ${o.comb===i?'selected':''}>${c}</option>`).join('')}</select></div></div>
+  <div class="fld"><label for="a_obj">Objetos de valor que quedan en el vehículo</label><input id="a_obj" value="${esc(o.obj||'')}"></div>
+  <div class="chk"><label><input type="checkbox" id="a_ren" ${o.ren?'checked':''}> El cliente renuncia por escrito al presupuesto previo</label><label><input type="checkbox" id="a_seg" ${o.seg?'checked':''}> Reparación a cargo de un seguro</label><label><input type="checkbox" id="a_pzr" ${o.pzr?'checked':''}> El cliente renuncia a llevarse las piezas sustituidas</label></div>
+  <div class="fld" style="margin-top:6px"><label for="a_cs">Coche de sustitución</label><select id="a_cs"><option value="">No necesita</option>${CS.filter(c=>c.st==='Disponible').map(c=>`<option value="${c.id}" ${o.csq===c.id?'selected':''}>${c.id} · ${c.mod} · ${c.mat}</option>`).join('')}</select></div>
+  <div class="alab" style="font-weight:600;font-size:13px;margin-top:8px">Firma del cliente en el resguardo de depósito</div><canvas id="sig" class="sigc" width="300" height="120" aria-label="Firma"></canvas><div class="bar" style="margin-top:6px"><button class="btn" data-act="sigclr">Borrar firma</button><button class="btn go" data-act="aresg">Firmar resguardo y abrir la orden</button></div>`;
+ else if(o.st==='Diagnóstico')acc=`<div class="bar" style="margin-top:10px">${o.seg?'<button class="btn go" data-act="aper">Pedir peritación al seguro</button>':o.ren?'<button class="btn go" data-act="aenv">Empezar la reparación (sin presupuesto)</button>':'<button class="btn go" data-act="aenv">Enviar presupuesto al cliente</button>'}</div><p class="note" style="margin:0">${o.ren?'El cliente renunció al presupuesto previo en el resguardo.':'El presupuesto sale por SMS o correo con enlace para aceptarlo y firmarlo en el móvil.'}</p>`;
+ else if(o.st==='Esperando aceptación')acc=`<h3>Aceptación del presupuesto</h3><p class="note" style="margin:0 0 6px">Enviado el ${o.pres.f}${o.pres.h?' a las '+o.pres.h:''} · válido hasta el ${valid12(o.pres.f)}. El cliente puede firmar aquí o desde el enlace del SMS.</p><canvas id="sig" class="sigc" width="300" height="120" aria-label="Firma"></canvas><div class="bar" style="margin-top:6px"><button class="btn" data-act="sigclr">Borrar</button><button class="btn go" data-act="aacep">Aceptado y firmado</button><button class="btn" data-act="arech">Rechazado</button></div>`;
+ else if(o.st==='Esperando perito')acc=`<p class="note">Pendiente de la visita del perito de ${per?per.cia:'la aseguradora'}${per&&per.vis?' el '+per.vis:''}. Sigue el expediente en <a href="#peritos">Peritaciones</a>.</p>`;
+ else if(o.st==='En reparación')acc=`<div class="bar" style="margin-top:10px"><button class="btn" data-ost="${o.id}:Esperando pieza">Parar: esperando pieza</button><button class="btn go" data-ost="${o.id}:Terminada">Terminar y avisar al cliente</button></div>`;
+ else if(o.st==='Esperando pieza')acc=`<div class="bar" style="margin-top:10px"><button class="btn go" data-ost="${o.id}:En reparación">Pieza recibida: seguir</button></div>`;
+ else if(o.st==='Terminada')acc=`<div class="bar" style="margin-top:10px"><button class="btn go" data-act="afac">Entregar y facturar</button></div><p class="note" style="margin:0">${o.gar?'Garantía legal: se entrega sin cargo.':per&&per.st==='Autorizado'?`Se factura a ${per.cia} y la franquicia de ${eur(per.fr)} al cliente.`:'Particulares: se cobra al entregar (tarjeta o Bizum). Empresas: según su forma de pago.'}${o.pzr?'':' Las piezas sustituidas se entregan al cliente.'}</p>`;
+ else if(o.st==='Entregada')acc=`<h3>Entrega</h3><dl><dt>Entregado</dt><dd>${o.ent}</dd><dt>Kilómetros</dt><dd>${nf(o.kmS)}</dd><dt>Factura</dt><dd>${(o.fac||[]).map(f=>FAC.some(x=>x.id===f)?`<a class="id" href="#facturas">${f}</a>`:f).join(' · ')||'Sin cargo'}</dd><dt>Garantía</dt><dd>3 meses o 2.000 km: hasta el ${addMo(o.ent,3)} o los ${nf(o.kmS+2000)} km</dd></dl>`;
+ return `<aside class="det"><button class="x" data-act="aclose" aria-label="Cerrar">×</button><span class="id">${o.id}</span><h2>${o.mat} · ${v.mar} ${v.mod}</h2>${autoPill(o.st)}${o.gar?' <span class="pill s-done">Garantía</span>':''}
+ <dl style="margin-top:10px"><dt>Cliente</dt><dd>${v.cli}</dd><dt>Bastidor</dt><dd>${v.vin}</dd><dt>Entrada</dt><dd>${o.f}${o.resg?' · '+o.resg.h:''} · ${nf(o.km)} km · depósito ${COMB[o.comb]}</dd><dt>Motivo</dt><dd>${o.mot}</dd>${o.obj?`<dt>Objetos</dt><dd>${esc(o.obj)}</dd>`:''}${cs?`<dt>Sustitución</dt><dd>${cs.id} · ${cs.mod} (${cs.mat})</dd>`:''}${per?`<dt>Seguro</dt><dd>${per.cia} · ${per.exp} · ${per.st}</dd>`:''}</dl>
+ ${ACT(o)&&!rec?`<div class="bar" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="a_pue">Puesto</label><select id="a_pue"><option value="">Sin puesto</option>${freeP.map(p=>`<option value="${p[0]}" ${o.pue===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></div><div class="fld" style="margin:0"><label for="a_mec">Mecánico</label><select id="a_mec"><option value="">Sin asignar</option>${MEC.map(m=>`<option ${o.mec===m?'selected':''}>${m}</option>`).join('')}</select></div></div>`:''}
+ ${g?`<h3>Garantía legal de reparación</h3><p style="margin:0"><span class="pill ${g.ok?'s-done':'s-new'}" style="white-space:normal">${g.why}</span></p>${g.ok&&!o.gar&&ACT(o)&&o.st!=='Terminada'?'<button class="btn" data-act="agar" style="margin-top:6px">Aplicar garantía: sin cargo</button>':''}`:''}
+ <h3>Daños visibles a la entrada</h3><div class="v3w"><div id="v3d" class="v3d" data-k="coche-${v.col}" data-src="or" style="height:240px"></div><div class="v3h">Arrastra para girar${rec?' · toca el coche para marcar un daño':''}</div></div>
+ ${pend&&rec?`<div class="bar" style="margin-top:6px"><span><b>${pend.part}</b></span><select id="a_dmt" aria-label="Tipo de daño">${DMT.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn go" data-act="aodmok">Anotar</button><button class="btn" data-act="aodmno">Cancelar</button></div>`:''}
+ ${o.dm.length?`<ol style="margin:6px 0 0;padding-left:20px">${o.dm.map(d=>`<li>${d.part}: ${d.tipo.toLowerCase()}</li>`).join('')}</ol>`:'<p class="note" style="margin:6px 0 0">Sin daños anotados.</p>'}
+ <h3>Trabajos y recambios</h3>${orLines(o,ed)}
+ ${ed?`<div class="bar" style="margin-top:8px"><select id="a_bar" aria-label="Trabajo de baremo">${BAR.map((b,i)=>`<option value="${i}">${b[0]} · ${nf(b[1])} h</option>`).join('')}</select><button class="btn" data-act="aaddmo">+ Trabajo</button></div>
+ <div class="bar"><select id="a_cat" aria-label="Recambio">${CAT.map((c,i)=>`<option value="${i}">${c[0]} · ${eur(c[1])}</option>`).join('')}</select><input id="a_q" type="number" min="1" value="1" style="width:64px" aria-label="Unidades"><button class="btn" data-act="aaddpz">+ Recambio</button></div><p class="note" style="margin:0">Catálogo de recambios por bastidor ${v.vin} (simulado). Los tiempos salen del baremo del fabricante.</p>`:''}
+ ${acc}</aside>`}
+
+function vPuestos(){const act=ORA.filter(ACT);
+ return head('Puestos de taller','Automoción · Elevadores, diagnosis y cabina de pintura')+
+ `<div class="dash">${PUE.map(([k,n])=>{const o=act.find(x=>x.pue===k);const mo=o?o.lin.filter(l=>l.t==='mo'):[];const bh=mo.reduce((s,l)=>s+l.bar,0),rh=mo.reduce((s,l)=>s+l.h,0);const sinP=act.filter(x=>!x.pue&&!['Terminada','Recepción'].includes(x.st));
+  return `<div class="box"><h2 class="wh">${n}<span class="pill ${o?'s-rep':'s-new'}">${o?'Ocupado':'Libre'}</span></h2><div class="in">${o?`<div class="arow" style="justify-content:space-between"><a class="id" href="#orauto" data-or="${o.id}">${o.id}</a>${autoPill(o.st)}</div><div><b>${o.mat}</b> · ${veh(o.mat).mar} ${veh(o.mat).mod}</div><div class="am">${o.mot} · ${o.mec||'sin mecánico'}</div><div class="row" style="grid-template-columns:90px minmax(0,1fr) 70px"><span class="am">Avance</span><div class="track"><i style="width:${bh?Math.min(100,rh/bh*100):0}%"></i></div><span class="am" style="text-align:right">${nf(rh)}/${nf(bh)} h</span></div><button class="btn" data-pue="${k}:lib" style="margin-top:6px">Liberar puesto</button>`
+  :sinP.length?`<div class="bar" style="margin:0"><select id="a_pa_${k}" aria-label="Orden para ${n}">${sinP.map(x=>`<option value="${x.id}">${x.id} · ${x.mat} · ${x.mot}</option>`).join('')}</select><button class="btn go" data-pue="${k}:asg">Asignar</button></div>`:'<p class="note" style="margin:0">Libre. No hay vehículos esperando puesto.</p>'}</div></div>`}).join('')}</div>
+ <h2 style="font-size:16px;margin:20px 0 8px">Mecánicos hoy</h2><div class="scroll"><table class="stack"><thead><tr><th>Mecánico</th><th>Trabajando en</th><th class="r">Horas reales</th><th class="r">Horas de baremo</th><th class="r">Eficiencia</th></tr></thead><tbody>${MEC.map(m=>{const os=act.filter(o=>o.mec===m);const mo=os.flatMap(o=>o.lin.filter(l=>l.t==='mo'&&l.h));const rh=mo.reduce((s,l)=>s+l.h,0),bh=mo.reduce((s,l)=>s+l.bar,0);return `<tr><td>${m}</td><td>${os.map(o=>`${o.id} (${o.pue||'sin puesto'})`).join(', ')||'—'}</td><td class="r">${nf(rh)}</td><td class="r">${nf(bh)}</td><td class="r">${rh?Math.round(bh/rh*100)+' %':'—'}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="note">Eficiencia: horas de baremo de los trabajos hechos entre horas reales fichadas. Se factura siempre el baremo.</p>`}
+
+function vVehiculos(){const v=selVeh&&veh(selVeh);
+ return head('Vehículos','Automoción · Fichas de vehículos de clientes','<button class="btn">Importar desde DGT (simulado)</button><button class="btn go">+ Vehículo</button>')+
+ `<div class="split ${v?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th>Matrícula</th><th>Vehículo</th><th>Año</th><th class="r">Km</th><th>Cliente</th><th>ITV</th><th>Próxima revisión</th></tr></thead><tbody>${VEH.map(x=>`<tr data-veh="${x.mat}" class="${selVeh===x.mat?'sel':''}"><td class="id">${x.mat}</td><td>${x.mar} ${x.mod}</td><td>${x.a}</td><td class="r">${nf(x.km)}</td><td>${x.cli}</td><td><span class="pill ${dd(x.itv)<=30?'s-wait':'s-done'}">${x.itv}</span></td><td>${nf(x.rev)} km${x.rev-x.km<=2000?' <span class="pill s-wait">Pronto</span>':''}</td></tr>`).join('')}</tbody></table></div>
+ ${v?`<aside class="det"><button class="x" data-act="vclose" aria-label="Cerrar">×</button><span class="id">${v.mat}</span><h2>${v.mar} ${v.mod}</h2><dl><dt>Bastidor</dt><dd>${v.vin}</dd><dt>Año</dt><dd>${v.a}</dd><dt>Combustible</dt><dd>${v.comb}</dd><dt>Kilómetros</dt><dd>${nf(v.km)}</dd><dt>Cliente</dt><dd>${v.cli}</dd><dt>ITV</dt><dd>${v.itv}</dd><dt>Próxima revisión</dt><dd>${nf(v.rev)} km</dd></dl>
+ <h3>Historial</h3>${ORA.filter(o=>o.mat===v.mat).map(o=>`<div class="dl2">${autoPill(o.st)}<div><a class="id" href="#orauto" data-or="${o.id}">${o.id}</a> · ${o.f}<div class="am">${o.mot} · ${nf(o.km)} km${o.lin.length?' · '+eur(orTot(o)):''}</div></div></div>`).join('')||'<p class="note">Sin reparaciones.</p>'}
+ ${PER.filter(p=>p.mat===v.mat).map(p=>`<div class="dl2"><span class="pill s-diag">Seguro</span><div>${p.id} · ${p.f}<div class="am">${p.c} · ${p.cia}</div></div></div>`).join('')}
+ <div class="bar" style="margin-top:10px"><button class="btn go" data-vcita="${v.mat}">Dar cita</button><button class="btn" data-act="vsms">Recordatorio de ITV por SMS</button></div></aside>`:''}</div>`}
+
+function vPresup(){const L=ORA.filter(o=>o.pres||o.resg).sort((a,b)=>b.id.localeCompare(a.id));const o=selPre&&ORA.find(x=>x.id===selPre);const v=o&&veh(o.mat);
+ return head('Presupuestos y resguardos','Automoción · Documentos que exige la normativa de talleres de vehículos')+
+ `<div class="split ${o?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th>OR</th><th>Matrícula</th><th>Cliente</th><th>Resguardo</th><th>Presupuesto</th><th>Válido hasta</th><th class="r">Total</th></tr></thead><tbody>${L.map(x=>`<tr data-pre="${x.id}" class="${selPre===x.id?'sel':''}"><td class="id">${x.id}</td><td>${x.mat}</td><td>${veh(x.mat).cli}</td><td>${x.resg?'Firmado '+x.resg.f:'—'}</td><td>${x.pres?`<span class="pill ${x.pres.st==='Aceptado'?'s-done':x.pres.st==='Rechazado'?'s-bad':'s-wait'}">${x.pres.st}</span>`:x.ren?'Renuncia':'—'}</td><td>${x.pres&&x.pres.st==='Enviado'?valid12(x.pres.f):'—'}</td><td class="r">${eur(orTot(x))}</td></tr>`).join('')}</tbody></table></div>
+ ${o?`<aside class="det"><button class="x" data-act="pclose" aria-label="Cerrar">×</button><span class="seg">${[['pre','Presupuesto'],['resg','Resguardo de depósito']].map(([k,l])=>`<button data-ptab="${k}" class="${preTab===k?'on':''}">${l}</button>`).join('')}</span>
+  ${preTab==='pre'?`<h2>Presupuesto ${o.id.replace('OR','PRE')}</h2><dl><dt>Taller</dt><dd>${EMI.n} · ${EMI.cif}</dd><dt>Cliente</dt><dd>${v.cli} · ${cliOf(v.cli).cif}</dd><dt>Vehículo</dt><dd>${o.mat} · ${v.mar} ${v.mod} · ${nf(o.km)} km</dd><dt>Fecha</dt><dd>${o.pres?o.pres.f:o.f}</dd><dt>Validez</dt><dd>12 días hábiles: hasta el ${valid12(o.pres?o.pres.f:o.f)}</dd><dt>Estado</dt><dd>${o.pres?o.pres.st:o.ren?'El cliente renunció al presupuesto':'Sin emitir'}</dd></dl><h3>Detalle</h3>${orLines(o,false,1)}
+   <h3>Condiciones</h3><ul class="note" style="margin:0;padding-left:18px"><li>Garantía de la reparación: 3 meses o 2.000 km, lo que antes ocurra.</li><li>Las piezas sustituidas se entregan al cliente salvo renuncia expresa.</li><li>Si el presupuesto no se acepta, se puede cobrar la elaboración del presupuesto si se avisó antes.</li><li>Hay hojas de reclamaciones a disposición del cliente.</li></ul>`
+  :`<h2>Resguardo de depósito</h2>${o.resg?`<dl><dt>Taller</dt><dd>${EMI.n}</dd><dt>Cliente</dt><dd>${v.cli}</dd><dt>Vehículo</dt><dd>${o.mat} · ${v.mar} ${v.mod}</dd><dt>Bastidor</dt><dd>${v.vin}</dd><dt>Entrada</dt><dd>${o.resg.f} a las ${o.resg.h}</dd><dt>Kilómetros</dt><dd>${nf(o.km)}</dd><dt>Combustible</dt><dd>${COMB[o.comb]}</dd><dt>Objetos</dt><dd>${esc(o.obj||'Ninguno declarado')}</dd><dt>Daños</dt><dd>${o.dm.map(d=>d.part+' ('+d.tipo.toLowerCase()+')').join(', ')||'Ninguno visible'}</dd><dt>Trabajo pedido</dt><dd>${o.mot}</dd><dt>Presupuesto</dt><dd>${o.ren?'El cliente renuncia por escrito':'Lo pide'}</dd><dt>Firma</dt><dd>Firmado en tablet</dd></dl>`:'<p class="note">Aún no se ha firmado.</p>'}`}
+  <button class="btn" style="margin-top:12px" data-act="pprint">Imprimir o enviar por correo</button></aside>`:''}</div>
+ <p class="note">Según la normativa de talleres de vehículos (RD 1457/1986 y las normas de cada comunidad autónoma; a confirmar antes de implementar): presupuesto previo salvo renuncia por escrito, validez mínima de 12 días hábiles, resguardo de depósito al dejar el vehículo y garantía mínima de 3 meses o 2.000 km.</p>`}
+
+function vSustit(){
+ return head('Coches de sustitución','Automoción · Vehículos de cortesía para clientes')+
+ `<div class="kpis"><div class="kpi"><b>${CS.filter(c=>c.st==='Prestado').length}/${CS.length}</b><span>Prestados</span></div><div class="kpi"><b>${CS.filter(c=>c.st==='Disponible').length}</b><span>Disponibles</span></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Coche</th><th>Matrícula</th><th class="r">Km</th><th>Estado</th><th>Cliente</th><th>Desde</th><th></th></tr></thead><tbody>${CS.map((c,i)=>{const o=c.or&&ORA.find(x=>x.id===c.or);const cand=ORA.filter(x=>ACT(x)&&!CS.some(z=>z.or===x.id));return `<tr><td class="id">${c.id} · ${c.mod}</td><td>${c.mat}</td><td class="r">${nf(c.km)}</td><td><span class="pill ${c.st==='Prestado'?'s-wait':'s-done'}">${c.st}</span></td><td>${o?veh(o.mat).cli+' · '+o.id:'—'}</td><td>${c.st==='Prestado'?c.sal:'—'}</td><td style="white-space:nowrap">${c.st==='Prestado'?`<button class="btn" data-cs="${i}:dev">Devuelto</button>`:cand.length?`<select id="a_cso${i}" aria-label="Orden">${cand.map(x=>`<option value="${x.id}">${x.id} · ${x.mat}</option>`).join('')}</select> <button class="btn go" data-cs="${i}:pre">Prestar</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="note">Al prestarlo el cliente firma el contrato de cesión con kilómetros y combustible de salida. Las multas del periodo se le trasladan con su DNI y la hora de entrega.</p>`}
+
+function vPeritos(){
+ return head('Peritaciones de seguros','Automoción · Reparaciones pagadas por aseguradoras')+
+ `<div class="scroll"><table class="stack"><thead><tr><th>Siniestro</th><th>OR</th><th>Vehículo</th><th>Aseguradora</th><th>Expediente</th><th>Perito</th><th class="r">Valoración</th><th class="r">Franquicia</th><th>Estado</th><th></th></tr></thead><tbody>${PER.map((p,i)=>{const o=p.or&&ORA.find(x=>x.id===p.or);const m=o?o.mat:p.mat;return `<tr><td class="id">${p.id}</td><td>${o?`<a class="id" href="#orauto" data-or="${o.id}">${o.id}</a>`:'—'}</td><td>${m} · ${veh(m).cli}</td><td>${p.cia}</td><td>${p.exp}</td><td>${p.perito}${p.vis&&p.st==='Pendiente de peritar'?' · visita '+p.vis:''}</td><td class="r">${p.imp!=null?eur(p.imp):'—'}</td><td class="r">${eur(p.fr)}</td><td><span class="pill ${p.st==='Cobrado'?'s-done':p.st==='Pendiente de peritar'?'s-wait':'s-rep'}">${p.st}</span></td><td style="white-space:nowrap">${p.st==='Pendiente de peritar'?`<button class="btn" data-per="${i}:val">Registrar valoración</button>`:p.st==='Peritado'?`<button class="btn go" data-per="${i}:aut">Autorizada</button>`:p.st==='Facturado'?`<button class="btn" data-per="${i}:cob">Cobrado</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="note">La valoración del perito llega desde la plataforma de peritación de la aseguradora (simulado). Con la reparación autorizada, la orden pasa a reparación. Al entregar, se factura a la compañía y la franquicia al cliente.</p>`}
+
+function build3dCar(col){const T=THREE,g=new T.Group();const M=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.45,metalness:.25,transparent:!!o,opacity:o||1});const C=parseInt(col,16),GL=0x2c3e50,K=0x1f2328;
+ const B=(n,w,h,d,x,y,z,c,rz=0,op)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c,op));m.position.set(x,y,z);m.rotation.z=rz;m.name=n;g.add(m);return m};
+ const W=(n,x,z)=>{const m=new T.Mesh(new T.CylinderGeometry(.32,.32,.22,28),M(K));m.rotation.x=Math.PI/2;m.position.set(x,.32,z);m.name=n;g.add(m);const h=new T.Mesh(new T.CylinderGeometry(.17,.17,.23,20),M(0xb0b7bf));h.rotation.x=Math.PI/2;h.position.set(x,.32,z);h.name=n;g.add(h)};
+ B('Bajos',3.2,.46,1.4,0,.55,0,C);
+ for(const [s,z] of[['derecha',.73],['izquierda',-.73]]){B('Puerta delantera '+s,.9,.52,.06,.5,.6,z,C);B('Puerta trasera '+s,.88,.52,.06,-.42,.6,z,C);B('Aleta delantera '+s,.55,.46,.06,1.23,.58,z,C);B('Aleta trasera '+s,.5,.46,.06,-1.12,.58,z,C);B('Lunas laterales '+s,1.42,.38,.04,-.1,1.08,z*.93,GL,0,.85);B('Retrovisor '+s,.12,.1,.16,.66,.98,z*1.17,C)}
+ B('Capó',.72,.06,1.38,1.28,.82,0,C);B('Paragolpes delantero',.16,.34,1.48,1.68,.45,0,0x3a3f44);B('Paragolpes trasero',.16,.34,1.48,-1.68,.45,0,0x3a3f44);
+ B('Maletero',.48,.06,1.38,-1.4,.84,0,C);B('Techo',1.68,.06,1.28,-.25,1.32,0,C);B('Parabrisas',.58,.04,1.26,.78,1.09,0,GL,-.92,.85);B('Luna trasera',.53,.04,1.26,-1.25,1.1,0,GL,.97,.85);
+ for(const z of[.5,-.5]){B(z>0?'Faro delantero derecho':'Faro delantero izquierdo',.06,.12,.32,1.62,.7,z,0xf6f8fa);B(z>0?'Piloto trasero derecho':'Piloto trasero izquierdo',.06,.12,.3,-1.62,.72,z,0xcf222e)}
+ W('Rueda delantera derecha',1.15,.7);W('Rueda delantera izquierda',1.15,-.7);W('Rueda trasera derecha',-1.1,.7);W('Rueda trasera izquierda',-1.1,-.7);return g}
+
+const R={autoinicio:vAutoInicio,citas:vCitas,orauto:vOrauto,puestos:vPuestos,vehiculos:vVehiculos,presup:vPresup,sustit:vSustit,peritos:vPeritos,garantias:vGarantias,facprov:vFacprov,contabilidad:vConta,plan:vPlan,diario:vDiario,mayor:vMayor,estados:vEstados,tesoreria:vTesoreria,almacen:vAlmacen,estructura:vEstructura,contratos:vContratos,alquiler:vAlquiler,cae:vCae,flota:vFlota,movil:vMovil,albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
 offer.maq=0;offer.mdesc='Carretilla diésel 3,0 t, mástil triple 4,7 m';
 let V=null;
 function mount3d(el){
@@ -1247,18 +1421,18 @@ function mount3d(el){
   let down=null;const cv=r.domElement;
   cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
   cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>3)down.m=1;root.rotation.y+=dx*.01;root.rotation.x=Math.max(-.3,Math.min(.9,root.rotation.x+dy*.006));down.x=e.clientX;down.y=e.clientY});
-  cv.addEventListener('pointerup',e=>{const was=down;down=null;if(!was||was.m)return;const q=AQ.find(x=>x.id===v3dAq);if(!q||(q.st!=='Reservado'&&q.st!=='En curso'))return;const b=cv.getBoundingClientRect();V.ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const h=V.ray.intersectObjects(V.model.children,true)[0];if(!h)return;const lp=V.model.worldToLocal(h.point.clone());pend={part:h.object.name,pos:[lp.x,lp.y,lp.z]};render()});
+  cv.addEventListener('pointerup',e=>{const was=down;down=null;if(!was||was.m)return;if(V.src==='or'){const o=ORA.find(x=>x.id===selOr);if(!o||o.st!=='Recepción')return}else{const q=AQ.find(x=>x.id===v3dAq);if(!q||(q.st!=='Reservado'&&q.st!=='En curso'))return}const b=cv.getBoundingClientRect();V.ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const h=V.ray.intersectObjects(V.model.children,true)[0];if(!h)return;const lp=V.model.worldToLocal(h.point.clone());pend={part:h.object.name,pos:[lp.x,lp.y,lp.z]};render()});
   cv.addEventListener('wheel',e=>{e.preventDefault();cam.position.z=Math.max(3.5,Math.min(11,cam.position.z+e.deltaY*.004))},{passive:false});
   const loop=()=>{if(document.body.contains(cv)){V.mk.children.forEach(s=>s.quaternion.copy(cam.quaternion));r.render(sc,cam)}requestAnimationFrame(loop)};loop();}
  const k=el.dataset.k;if(V.k!==k){if(V.model)V.root.remove(V.model);V.model=build3d(k);V.model.add(V.mk);V.root.add(V.model);V.k=k}
- const q=AQ.find(x=>x.id===v3dAq);V.mk.clear();
- (q?q.dm:[]).forEach((d,i)=>{if(!d.pos){const o=V.model.getObjectByName(d.part);if(o){const bb=new THREE.Box3().setFromObject(o);const c=bb.getCenter(new THREE.Vector3());const lp=V.model.worldToLocal(c);d.pos=[lp.x,bb.max.y-V.model.position.y,lp.z+.1]}else d.pos=[0,1,0]}V.mk.add(pin(i+1,{pre:'#6e7781',cub:'#bf8700',car:'#cf222e'}[dmEval(q,d)[1]],d.pos))});
+ V.src=el.dataset.src||'aq';const oo=V.src==='or'&&ORA.find(x=>x.id===selOr);const q=V.src==='or'?{dm:oo?oo.dm:[]}:AQ.find(x=>x.id===v3dAq);V.mk.clear();
+ (q?q.dm:[]).forEach((d,i)=>{if(!d.pos){const o=V.model.getObjectByName(d.part);if(o){const bb=new THREE.Box3().setFromObject(o);const c=bb.getCenter(new THREE.Vector3());const lp=V.model.worldToLocal(c);d.pos=[lp.x,bb.max.y-V.model.position.y,lp.z+.1]}else d.pos=[0,1,0]}V.mk.add(pin(i+1,V.src==='or'?(d.tipo==='Rotura'||d.tipo==='Luna con impacto'?'#cf222e':'#bc4c00'):{pre:'#6e7781',cub:'#bf8700',car:'#cf222e'}[dmEval(q,d)[1]],d.pos))});
  if(pend)V.mk.add(pin('+','#0969da',pend.pos));
  el.appendChild(V.r.domElement);const w=el.clientWidth,h=el.clientHeight;V.r.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();
 }
 function pin(n,col,p){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(32,32,26,0,7);g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,32,34);
  const s=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.renderOrder=9;s.position.set(...p);return s}
-function build3d(k){const T=THREE,g=new T.Group();const M=c=>new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.15});
+function build3d(k){if(k.startsWith('coche'))return build3dCar(k.split('-')[1]);const T=THREE,g=new T.Group();const M=c=>new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.15});
  const B=(n,w,h,d,x,y,z,c,rz=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.rotation.z=rz;m.name=n;g.add(m);return m};
  const W=(n,r,w,x,y,z)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,w,24),M(0x22262a));m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.name=n;g.add(m)};
  if(k==='tij'){const O=0xe2711d,G=0x3a3f44;B('Chasis',2.3,.42,1.05,0,.42,0,O);B('Armario de baterías',.7,.3,.08,-.4,.45,.56,G);
@@ -1274,14 +1448,30 @@ function build3d(k){const T=THREE,g=new T.Group();const M=c=>new T.MeshStandardM
   W('Rueda delantera izquierda',.3,.24,.55,.3,.5);W('Rueda delantera derecha',.3,.24,.55,.3,-.5);W('Rueda trasera izquierda',.22,.2,-.7,.22,.48);W('Rueda trasera derecha',.22,.2,-.7,.22,-.48)}
  g.position.y=0;return g}
 function render(){nav();$('#main').innerHTML=R[view]();const el=$('#v3d');if(el)mount3d(el);const w3=$('#w3d');if(w3)mountW3(w3)}
-function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(selFl&&nv!=='flota')selFl=null;if(nv!=='contratos')selCt=null;if(nv!=='alquiler'){selAq=null;selAm=null}if(nv!=='almacen'){lblEl=null}if(nv!=='facprov'&&!(location.hash==='#facprov'))selFrv=selFrv;pend=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
+function route(){const h=location.hash.slice(1);const nv=R[h]?h:(VERT==='auto'?'autoinicio':'inicio');const vv=VIEWS.find(x=>x[0]===nv);if(vv&&vv[4]&&vv[4]!==VERT)setVert(vv[4]);if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(selFl&&nv!=='flota')selFl=null;if(nv!=='contratos')selCt=null;if(nv!=='alquiler'){selAq=null;selAm=null}if(nv!=='almacen'){lblEl=null}if(nv!=='facprov'&&!(location.hash==='#facprov'))selFrv=selFrv;pend=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
 function nextOf(){return 'OF-2026-0'+(61+OF.length)}
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-gt],[data-gdec],[data-mkrma],[data-rma],[data-frv],[data-regped],[data-tg],[data-acc],[data-est],[data-con],[data-rem],[data-trf],[data-dev],[data-cobro],[data-conc],[data-exp],[data-grp],[data-alm],[data-loc],[data-add],[data-ct],[data-aq],[data-plan],[data-am],[data-dm],[data-app],[data-fl],[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
+ const t=e.target.closest('[data-vert],[data-cdia],[data-recibir],[data-noshow],[data-sms],[data-orf],[data-or],[data-ost],[data-adel],[data-pue],[data-veh],[data-vcita],[data-pre],[data-ptab],[data-cs],[data-per],[data-gt],[data-gdec],[data-mkrma],[data-rma],[data-frv],[data-regped],[data-tg],[data-acc],[data-est],[data-con],[data-rem],[data-trf],[data-dev],[data-cobro],[data-conc],[data-exp],[data-grp],[data-alm],[data-loc],[data-add],[data-ct],[data-aq],[data-plan],[data-am],[data-dm],[data-app],[data-fl],[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
  if(t.dataset.pedir!=null||t.dataset.recv!=null){}else if(t.dataset.f){const [k,id]=t.dataset.f.split(':');ficha={kind:k,id};ftab='datos';if(t.dataset.goart){location.hash='articulos'}else render();return}
  if(t.dataset.pack){const c=t.dataset.pack;const [pl,req]=CAE[c];toast(`Paquete para ${c} (${pl}): ${req.length} documentos de empresa y de cada mecánico, listos para subir`);return}
  if(t.dataset.am){selAm=t.dataset.am;render();return}
  if(t.dataset.dm){return}
+ if(t.dataset.vert){setVert(t.dataset.vert);const tgt=t.dataset.vert==='auto'?'autoinicio':'inicio';if(location.hash.slice(1)===tgt)render();else location.hash=tgt;return}
+ if(t.dataset.cdia){citaDia=t.dataset.cdia;render();return}
+ if(t.dataset.recibir){const c=CITAS[+t.dataset.recibir];const v=veh(c.mat);const id=nOr();const b=BAR.find(x=>x[0]===c.bar);ORA.push({id,mat:c.mat,f:HOY,km:v.km,comb:4,mot:c.mot,st:'Recepción',pue:null,mec:null,lin:b?[{t:'mo',c:b[0],bar:b[1],h:0}]:[],pres:null,dm:[],obj:''});c.st='Recibido';c.or=id;selOr=id;orF='act';toast(`${id} abierta: completa la recepción`);location.hash='orauto';return}
+ if(t.dataset.noshow){CITAS[+t.dataset.noshow].st='No se presentó';toast('Cita marcada como no presentada');render();return}
+ if(t.dataset.sms){const c=CITAS[+t.dataset.sms];toast(`SMS a ${veh(c.mat).cli}: cita el ${c.f} a las ${c.h}`);return}
+ if(t.dataset.orf){orF=t.dataset.orf;render();return}
+ if(t.dataset.or){selOr=t.dataset.or;const o=ORA.find(x=>x.id===selOr);if(o&&!ACT(o)&&orF==='act')orF='all';pend=null;if(view!=='orauto'){e.preventDefault();location.hash='orauto'}else render();return}
+ if(t.dataset.ost){const [id,s]=t.dataset.ost.split(':');const o=ORA.find(x=>x.id===id);o.st=s;if(s==='Terminada'){o.pue=null;toast(`${id} terminada · SMS a ${veh(o.mat).cli}: «Su vehículo ${o.mat} está listo para recoger»`)}else toast(`${id}: ${s.toLowerCase()}`);render();return}
+ if(t.dataset.adel){const o=ORA.find(x=>x.id===selOr);o.lin.splice(+t.dataset.adel,1);render();return}
+ if(t.dataset.pue){const [k,op]=t.dataset.pue.split(':');if(op==='lib'){const o=ORA.find(x=>ACT(x)&&x.pue===k);o.pue=null;toast(`Puesto ${k} libre`)}else{const o=ORA.find(x=>x.id===$('#a_pa_'+k).value);o.pue=k;if(o.st==='Diagnóstico'&&!o.lin.some(l=>l.t==='mo'&&l.h))o.st='Diagnóstico';toast(`${o.id} en ${k}`)}render();return}
+ if(t.dataset.veh){selVeh=t.dataset.veh;render();return}
+ if(t.dataset.vcita){nc.mat=t.dataset.vcita;citaDia='07/12/2026';location.hash='citas';return}
+ if(t.dataset.pre){selPre=t.dataset.pre;render();return}
+ if(t.dataset.ptab){preTab=t.dataset.ptab;render();return}
+ if(t.dataset.cs){const [i,op]=t.dataset.cs.split(':');const c=CS[+i];if(op==='dev'){c.st='Disponible';c.or=null;c.km+=140;toast(`${c.id} devuelto · km y combustible revisados`)}else{c.st='Prestado';c.or=$('#a_cso'+i).value;c.sal=HOY;toast(`${c.id} prestado · contrato de cesión firmado`)}render();return}
+ if(t.dataset.per){const [i,op]=t.dataset.per.split(':');const p=PER[+i];const o=p.or&&ORA.find(x=>x.id===p.or);if(op==='val'){p.imp=orTot(o);p.st='Peritado';toast(`Valoración del perito registrada: ${eur(p.imp)}`)}if(op==='aut'){p.st='Autorizado';if(o&&o.st==='Esperando perito'){o.st='En reparación';o.pres={st:'Aceptado',f:HOY,h:hm(),cia:1}}toast('Reparación autorizada por la aseguradora')}if(op==='cob'){p.st='Cobrado';toast('Cobro de la aseguradora anotado')}render();return}
  if(t.dataset.gt){garTab=t.dataset.gt;render();return}
  if(t.dataset.gdec){const [id,k]=t.dataset.gdec.split(':');const o=OT.find(x=>x.id===+id);if(k==='si'){o.gar=1;toast(`OT #${o.id} en garantía: su albarán saldrá a 0 €`)}else{GDEC[o.id]='no';toast('Garantía rechazada: la reparación se facturará')}render();return}
  if(t.dataset.mkrma){const o=OT.find(x=>x.id===+t.dataset.mkrma);const m=mq(o.mq);const fab=m.gf&&dd(m.gf)>=0;const p=pz(o.pz[0][0]);const id='RMA-2026-00'+(6+RMA.length);RMA.push({id,f:HOY,pv:fab?m.fab:p.pv,p:p.id,n:o.pz[0][1],ot:o.id,mot:fab?'Avería en garantía del fabricante':'Pieza defectuosa dentro de garantía',st:'Abierta',fab:fab?1:0});garTab='rma';toast(`Reclamación ${id} abierta`);location.hash='garantias';render();return}
@@ -1331,6 +1521,28 @@ document.addEventListener('click',e=>{
  if(a==='erot'||a==='edel'||a==='elbl'){const al=ALM.find(x=>x.id===almId);const el=al.el.find(x=>x.id===selEl);
   if(a==='erot'){el.r=el.r?0:1;lay++}if(a==='edel'){if(P.some(p=>(p.ub||'').startsWith(al.id+'-'+el.id+'-'))){toast('Tiene piezas ubicadas: muévelas antes de quitarlo');return}al.el.splice(al.el.indexOf(el),1);selEl=null;lay++}if(a==='elbl')lblEl=el.id;render()}
  if(a==='ubok'){const p=pz(ubi.art);MOV.unshift({f:'04/12/2026 '+hm(),p:p.id,de:p.ub||'Recepción',a:ubi.loc,q:appTec});p.ub=ubi.loc;toast(`${p.id} ubicada en ${ubi.loc}`);ubi={loc:'',art:''};render()}
+ if(a==='aclose'){selOr=null;pend=null;render()}
+ if(a==='vclose'){selVeh=null;render()}
+ if(a==='pclose'){selPre=null;render()}
+ if(a==='pprint'){toast('Documento enviado al correo del cliente (simulado)')}
+ if(a==='vsms'){const v=veh(selVeh);toast(`SMS a ${v.cli}: la ITV de ${v.mat} vence el ${v.itv}`)}
+ if(a==='acita'){if(!nc.mat){toast('Elige el vehículo');return}const b=BAR.find(x=>x[0]===(nc.m||BAR[0][0]));CITAS.push({f:nc.f,h:nc.h,mat:nc.mat,mot:b[0],bar:b[0],hb:b[1],st:'Pendiente'});citaDia=nc.f;toast(`Cita dada: ${nc.mat} el ${nc.f} a las ${nc.h} · SMS de confirmación enviado`);nc={mat:'',f:nc.f,h:'08:00',m:''};render()}
+ if(a==='aresg'){const c=$('#sig');if(!c||!c._n){toast('El cliente tiene que firmar el resguardo');return}const o=ORA.find(x=>x.id===selOr);o.resg={f:HOY,h:hm()};o.st='Diagnóstico';if(o.csq){const cs=CS.find(x=>x.id===o.csq);cs.st='Prestado';cs.or=o.id;cs.sal=HOY}if(o.seg&&!PER.some(p=>p.or===o.id))PER.unshift({id:'SIN-2026-0'+(32+PER.length-2),or:o.id,cia:'Seguros Meseta',pol:'—',exp:'Pendiente',perito:'Por asignar',f:HOY,st:'Pendiente de peritar',imp:null,fr:300});pend=null;toast(`Resguardo firmado · ${o.id} en diagnóstico`);render()}
+ if(a==='aodmok'){const o=ORA.find(x=>x.id===selOr);o.dm.push({part:pend.part,pos:pend.pos,tipo:$('#a_dmt').value});pend=null;render()}
+ if(a==='aodmno'){pend=null;render()}
+ if(a==='aaddmo'){const o=ORA.find(x=>x.id===selOr);const b=BAR[+$('#a_bar').value];o.lin.push({t:'mo',c:b[0],bar:b[1],h:0});render()}
+ if(a==='aaddpz'){const o=ORA.find(x=>x.id===selOr);const c=CAT[+$('#a_cat').value];o.lin.push({t:'pz',c:c[0],n:Math.max(1,+$('#a_q').value||1),p:c[1]});render()}
+ if(a==='aenv'){const o=ORA.find(x=>x.id===selOr);if(!o.lin.length){toast('Añade al menos un trabajo');return}if(o.ren){o.st='En reparación';toast(`${o.id} en reparación: el cliente renunció al presupuesto`)}else{o.pres={st:'Enviado',f:HOY,h:hm()};o.st='Esperando aceptación';toast(`Presupuesto de ${eur(orTot(o))} enviado por SMS a ${veh(o.mat).cli}`)}render()}
+ if(a==='aper'){const o=ORA.find(x=>x.id===selOr);o.st='Esperando perito';toast('Peritación solicitada a la aseguradora');render()}
+ if(a==='aacep'){const c=$('#sig');if(!c||!c._n){toast('Falta la firma del cliente');return}const o=ORA.find(x=>x.id===selOr);o.pres.st='Aceptado';o.st='En reparación';toast(`Presupuesto aceptado · ${o.id} en reparación`);render()}
+ if(a==='arech'){const o=ORA.find(x=>x.id===selOr);o.pres.st='Rechazado';o.lin=o.lin.filter(l=>/Diagnosis|Revisión de ruido/.test(l.c));o.st='Terminada';o.pue=null;toast('Presupuesto rechazado: se cobra solo la diagnosis');render()}
+ if(a==='agar'){const o=ORA.find(x=>x.id===selOr);o.gar=1;toast(`${o.id}: garantía legal aplicada, sin cargo`);render()}
+ if(a==='afac'){const o=ORA.find(x=>x.id===selOr);const v=veh(o.mat);const per=PER.find(p=>p.or===o.id&&p.st==='Autorizado');o.fac=[];
+  const mk=(cli,ln)=>{const id='F-2026-0'+(408+FAC.filter(x=>!x.neg).length);const c=cliOf(cli);const part=/^Contado/.test(c.pago);FAC.push({id,f:HOY,v:part?HOY:venc(cli),cli,alb:[],ln,st:part?'Cobrada':'Emitida',vf:'Registrada',...(part?{cob:{f:HOY,via:c.pago.replace(/^Contado \((.*)\)$/,'$1')}}:{})});o.fac.push(id)};
+  if(!o.gar){const lns=o.lin.map(l=>l.t==='mo'?{c:`Mano de obra: ${l.c} (${nf(l.bar)} h de baremo)`,q:l.bar,p:TAR}:{c:'Recambio: '+l.c,q:l.n,p:l.p});
+   if(per){const b=lns.reduce((s,r)=>s+r.q*r.p,0),fb=r2(per.fr/(1+IVA));mk(per.cia,[{c:`Mano de obra: reparación del siniestro ${per.exp} · ${o.mat}, según peritación`,q:1,p:r2(b-fb)}]);mk(v.cli,[{c:`Mano de obra: franquicia del siniestro ${per.exp} · ${o.mat}`,q:1,p:fb}]);per.st='Facturado'}else mk(v.cli,lns)}
+  o.st='Entregada';o.ent=HOY;o.kmS=o.km;o.pue=null;v.km=Math.max(v.km,o.km);const cs=CS.find(c=>c.or===o.id&&c.st==='Prestado');if(cs){cs.st='Disponible';cs.or=null;cs.km+=180}const ci=CITAS.find(c=>c.ent&&c.mat===o.mat&&c.st==='Pendiente');if(ci)ci.st='Entregado';
+  toast(o.gar?'Vehículo entregado en garantía: sin factura':`Vehículo entregado · factura ${o.fac.join(' y ')} contabilizada${FAC.find(x=>x.id===o.fac[o.fac.length-1]).cob?' y cobrada':''}`);render()}
  if(a==='frclose'){selFrv=null;render()}
  if(a==='frpay'){const x=FR.find(z=>z.id===selFrv);x.st='Pagada';x.fp=HOY;toast('Pago contabilizado (400/410 a 572)');render()}
  if(a==='frrem'){conTab='pagos';selPag.add(selFrv)}
@@ -1399,6 +1611,12 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-ot],[data-f]');if(t&&t.tagName!=='INPUT')t.click()}});
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id&&t.id.startsWith('a_')||t.dataset.ah!=null){const o=selOr&&ORA.find(x=>x.id===selOr);
+  if(t.dataset.ah!=null){o.lin[+t.dataset.ah].h=Math.max(0,+t.value||0);render();return}
+  if(t.id==='a_km'){o.km=+t.value||o.km;return}if(t.id==='a_cb'){o.comb=+t.value;return}if(t.id==='a_obj'){o.obj=t.value;return}
+  if(t.id==='a_ren'){o.ren=t.checked?1:0;return}if(t.id==='a_seg'){o.seg=t.checked?1:0;return}if(t.id==='a_pzr'){o.pzr=t.checked?1:0;return}if(t.id==='a_cs'){o.csq=t.value;return}
+  if(t.id==='a_pue'){o.pue=t.value||null;render();return}if(t.id==='a_mec'){o.mec=t.value||null;render();return}
+  if(t.id==='a_cv'){nc.mat=t.value;return}if(t.id==='a_cf'){nc.f=t.value;return}if(t.id==='a_ch'){nc.h=t.value;return}if(t.id==='a_cm'){nc.m=t.value;return}}
  if(t.dataset.cupd&&t.files.length){const p=t.dataset.cupd.split(':');if(p[0]==='E'){const d=DE.find(x=>x.k===p[1]);d.em='04/12/2026';d.ca=addM(d.m);toast(`${d.n.split(' ·')[0]} actualizado`)}else{const m=DT.find(x=>x[0]===p[2])[2];DTW[p[1]][p[2]]=m?addM(m):'—';toast(`Documento de ${p[1]} actualizado`)}render();return}
  if(['nqm','nqc','nqi','nqf','nqt'].includes(t.id)){nq={am:$('#nqm').value,cli:$('#nqc').value,ini:$('#nqi').value,fin:$('#nqf').value,tr:$('#nqt').checked?1:0,seg:$('#nqs').checked?1:0};render();return}
  if(['gpz','gmo','goc','gch'].includes(t.id)){GCFG[{gpz:'pz',gmo:'mo',goc:'oc',gch:'chi'}[t.id]]=Math.max(0,+t.value||0);render();return}
