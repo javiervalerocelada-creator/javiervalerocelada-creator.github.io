@@ -120,6 +120,18 @@ dt{color:var(--mut)}dd{margin:0}
 .ag .on{background:var(--sel)}
 .km{width:72px;text-align:right}
 @media(min-width:601px){.split>.scroll table{min-width:780px}.wide{min-width:1080px}}
+.paper{background:#fff;color:#1f2328;border:1px solid var(--line);border-radius:4px;padding:16px;font-size:13px;color-scheme:light}
+.ph2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #1f2328;padding-bottom:8px;margin-bottom:10px}
+.dn{text-align:right}.dn span{display:block;font-size:18px;font-weight:700;color:#1a67a3}.dn b{display:block}
+.pc{border:1px solid #d1d9e0;border-radius:4px;padding:8px 10px;margin-bottom:8px}
+.ah{margin:10px 0 4px;color:#59636e}
+.dl{font-size:12px}.dl th{background:#f6f8fa;color:#59636e}.dl th,.dl td{padding:4px 6px;border-color:#d1d9e0}
+.dl td:first-child{white-space:normal}
+.dt{margin:8px 0 0 auto;max-width:260px}.dt .big{font-size:17px;border-color:#1f2328}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.sig div{border-top:1px solid #1f2328;padding-top:4px}.sig span{color:#59636e}
+.pf{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:14px;flex-wrap:wrap}
+.qr{display:grid;justify-items:center;font-size:11px;color:#59636e}.qr svg{width:64px;height:64px}
+.btn[disabled]{opacity:.5;cursor:default}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:320px}
 .toast.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -154,6 +166,8 @@ cart:'<path d="M3 4h3l3 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle c
 doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
 time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 van:'<path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/>',
+note:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
 tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
 truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'
@@ -167,6 +181,8 @@ const VIEWS=[
  ['maquinas','Máquinas','mach','Taller'],
  ['piezas','Inventario de piezas','box','Recambios'],
  ['pedidos','Pedidos a proveedor','cart','Recambios'],
+ ['albaranes','Albaranes','note','Facturación'],
+ ['facturas','Facturas','bill','Facturación'],
  ['ofertas','Ofertas','doc','Comercial'],
  ['horas','Partes de horas','time','Comercial'],
  ['articulos','Artículos y referencias','tag','Maestros'],
@@ -241,6 +257,23 @@ const AG={'Raúl P.':['Talleres Moreno','—','Autos Getafe (revisión)','Montaj
 const SST=['Programada','En ruta','En cliente','Regresado'];
 const SPC={'Programada':'s-new','En ruta':'s-wait','En cliente':'s-rep','Regresado':'s-done'};
 let ficha=null;
+const EMI={n:'Elevación y Carretillas Ejemplo S.L.',cif:'B00000000',dir:'C/ del Taller 1, 28000 Madrid',tel:'910 000 000',iban:'ES00 0000 0000 0000 0000 0000'};
+const KM=.45, SALF=30;
+const ALB=[
+ {id:'ALB-2026-0226',f:'30/10/2026',cli:'Eventos Madrid Sur',ot:null,d:'Sustitución sensor de inclinación JLG 3246ES',l:[['pz','P-0322',1],['mo',2],['sal',18]],fir:1,fac:'F-2026-0408'},
+ {id:'ALB-2026-0228',f:'25/11/2026',cli:'Áridos del Jarama',ot:null,d:'Mantenimiento 11.000 h Toyota 8FD25',l:[['pz','P-0101',1],['pz','P-0145',6],['mo',3]],fir:1,fac:'F-2026-0409'},
+ {id:'ALB-2026-0229',f:'27/11/2026',cli:'Logística Henares S.L.',ot:null,d:'Cambio de ruedas de carga Linde E20 PH',l:[['pz','P-0230',2],['mo',1]],fir:1,fac:'F-2026-0410'},
+ {id:'ALB-2026-0231',f:'02/12/2026',cli:'Frío Centro S.A.',ot:1041,d:'Mantenimiento 9.000 h Jungheinrich ETV 214',l:[['pz','P-0230',1],['pz','P-0145',4],['mo',4]],fir:1,fac:null},
+ {id:'ALB-2026-0232',f:'01/12/2026',cli:'Talleres Moreno',ot:1042,d:'Revisión semestral elevador Ravaglioli KPX337',l:[['mo',1.5],['sal',22]],fir:1,fac:null},
+ {id:'ALB-2026-0233',f:'04/12/2026',cli:'Logística Henares S.L.',ot:1047,d:'Prueba de batería in situ Still EXU 16 (salida SAL-0311)',l:[['mo',1.5],['sal',64]],fir:0,fac:null}
+];
+const FAC=[
+ {id:'F-2026-0408',f:'30/10/2026',v:'30/10/2026',cli:'Eventos Madrid Sur',alb:['ALB-2026-0226'],st:'Vencida',vf:'Registrada'},
+ {id:'F-2026-0409',f:'26/11/2026',v:'25/01/2027',cli:'Áridos del Jarama',alb:['ALB-2026-0228'],st:'Emitida',vf:'Registrada'},
+ {id:'F-2026-0410',f:'28/11/2026',v:'28/12/2026',cli:'Logística Henares S.L.',alb:['ALB-2026-0229'],st:'Cobrada',vf:'Registrada'}
+];
+let selAlb=new Set(), docSel=null;
+
 const PED=[
  {id:'PED-2026-118',pv:'Genie Parts EU',f:'01/12/2026',lin:[['P-0318',1]],st:'Enviado',ent:'08/12/2026',ot:1045},
  {id:'PED-2026-117',pv:'Baterías Iberia',f:'30/11/2026',lin:[['P-0201',1]],st:'Confirmado',ent:'05/12/2026',ot:1047},
@@ -326,7 +359,7 @@ function detail(o){
  <h3>Piezas consumidas</h3>${o.pz.length?`<div class="scroll"><table><thead><tr><th>Pieza</th><th class="r">Uds.</th><th class="r">Stock</th><th class="r">PVP</th></tr></thead><tbody>${parts}</tbody></table></div>`:'<p class="note" style="margin:0">Sin piezas asignadas.</p>'}
  <h3>Coste para el cliente</h3><div class="tot"><div><span>Piezas</span><span>${eur(tp)}</span></div><div><span>Mano de obra (${o.est} h × ${eur(HR)})</span><span>${eur(o.est*HR)}</span></div><div class="big"><span>Total con IVA</span><span>${eur((tp+o.est*HR)*(1+IVA))}</span></div></div>
  <h3>Salidas al cliente</h3>${SAL.filter(x=>x.ot===o.id).map(x=>`<div>${x.id} · ${x.f} · ${x.tec} · ${x.h}${x.km?' · '+x.km+' km':''} <span class="pill ${SPC[x.st]}">${x.st}</span></div>`).join('')||'<p class="note" style="margin:0">Reparación en taller, sin salidas.</p>'}
- <div class="bar" style="margin-top:12px"><button class="btn" data-act="adv">Avanzar estado</button><button class="btn" data-go="salidas">Programar salida</button><button class="btn" data-act="toofer">Generar oferta</button></div>
+ <div class="bar" style="margin-top:12px"><button class="btn" data-act="adv">Avanzar estado</button><button class="btn" data-go="salidas">Programar salida</button><button class="btn" data-act="toofer">Generar oferta</button>${o.st==='done'?(ALB.some(a=>a.ot===o.id)?`<button class="btn" data-go="albaranes">Ver albarán</button>`:'<button class="btn go" data-act="mkalb">Generar albarán</button>'):''}</div>
  </aside>`;
 }
 function vTablero(){
@@ -473,14 +506,55 @@ function vSalidas(){
   <p class="note">Al registrar el regreso, las horas de desplazamiento y los km se imputan a la OT como gasto facturable.</p>
  </div></div></div>`;
 }
-const R={salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
+const cliOf=n=>CL.find(c=>c.n===n)||{dto:0,pago:'Contado',cif:'—',dir:''};
+function albLines(a){const dto=cliOf(a.cli).dto;return a.l.map(x=>x[0]==='pz'?{k:'Recambios',cta:'700',c:`${pz(x[1]).d} (${x[1]})`,q:x[2],p:pz(x[1]).v,dto}:x[0]==='mo'?{k:'Mano de obra',cta:'705',c:'Mano de obra técnico (h)',q:x[1],p:HR,dto:0}:{k:'Desplazamiento',cta:'705',c:`Desplazamiento: salida ${eur(SALF)} + ${x[1]} km × ${eur(KM)}`,q:1,p:SALF+x[1]*KM,dto:0}).map(r=>({...r,imp:r.q*r.p*(1-r.dto/100)}))}
+const albBase=a=>albLines(a).reduce((s,r)=>s+r.imp,0);
+const facBase=fc=>(fc.neg?-1:1)*fc.alb.reduce((s,id)=>s+albBase(ALB.find(a=>a.id===id)),0);
+const pd=t=>{const [d,m,y]=t.split('/').map(Number);return new Date(y,m-1,d)};
+const fd=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+const HOY='04/12/2026';
+const venc=cli=>{const n=+(cliOf(cli).pago.match(/(\d+) días/)||[0,0])[1];const d=pd(HOY);d.setDate(d.getDate()+n);return fd(d)};
+const linesTable=(ls,neg)=>`<table class="dl"><thead><tr><th>Concepto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Dto.</th><th class="r">Importe</th></tr></thead><tbody>${ls.map(r=>`<tr><td>${r.c}</td><td class="r">${String(r.q).replace('.',',')}</td><td class="r">${eur(r.p)}</td><td class="r">${r.dto?r.dto+' %':''}</td><td class="r">${eur((neg?-1:1)*r.imp)}</td></tr>`).join('')}</tbody></table>`;
+const totBox=b=>`<div class="tot dt"><div><span>Base imponible</span><span>${eur(b)}</span></div><div><span>IVA 21 %</span><span>${eur(b*IVA)}</span></div><div class="big"><span>Total</span><span>${eur(b*(1+IVA))}</span></div></div>`;
+function docAlb(a){const c=cliOf(a.cli);return `<div class="paper"><div class="ph2"><div><b>${EMI.n}</b><br>${EMI.cif} · ${EMI.dir}<br>Tel. ${EMI.tel}</div><div class="dn"><span>Albarán</span><b>${a.id}</b>${a.f}</div></div>
+ <div class="pc"><b>${a.cli}</b><br>${c.cif} · ${c.dir}</div>
+ <p><b>Trabajo:</b> ${a.d}${a.ot?` · OT #${a.ot}`:''}</p>${linesTable(albLines(a))}${totBox(albBase(a))}
+ <div class="sig"><div>Conforme cliente<br><span>${a.fir?'Firmado en tablet · '+a.f:'Pendiente de firma'}</span></div><div>Técnico<br><span>Firmado</span></div></div></div>`}
+function docFac(fc){const c=cliOf(fc.cli);const b=facBase(fc);return `<div class="paper"><div class="ph2"><div><b>${EMI.n}</b><br>${EMI.cif} · ${EMI.dir}<br>Tel. ${EMI.tel}</div><div class="dn"><span>${fc.neg?'Factura rectificativa':'Factura'}</span><b>${fc.id}</b>Fecha ${fc.f}<br>Vence ${fc.v}</div></div>
+ <div class="pc"><b>${fc.cli}</b><br>CIF ${c.cif}<br>${c.dir}</div>${fc.neg?`<p>Rectifica la factura ${fc.rect} por anulación total (art. 15 RD 1619/2012).</p>`:''}
+ ${fc.alb.map(id=>{const a=ALB.find(x=>x.id===id);return `<p class="ah"><b>${a.id}</b> · ${a.f} · ${a.d}</p>${linesTable(albLines(a),fc.neg)}`}).join('')}${totBox(b)}
+ <div class="pf"><div>Forma de pago: ${c.pago}<br>IBAN ${EMI.iban}</div><div class="qr"><svg viewBox="0 0 21 21">${Array.from({length:150},(_,i)=>{const x=(i*7)%21,y=(i*11)%21;return `<rect x="${x}" y="${y}" width="1" height="1"/>`}).join('')}<rect x="0" y="0" width="7" height="7" fill="none" stroke="#000"/><rect x="14" y="0" width="7" height="7" fill="none" stroke="#000"/><rect x="0" y="14" width="7" height="7" fill="none" stroke="#000"/></svg><span>QR VERI*FACTU</span></div></div></div>`}
+function vAlbaranes(){
+ const pend=ALB.filter(a=>!a.fac);const sel=[...selAlb].map(id=>ALB.find(a=>a.id===id));const clis=new Set(sel.map(a=>a.cli));
+ return head('Albaranes','Facturación · Albaranes de entrega y servicio','<button class="btn" data-act="albman">+ Albarán manual</button>')+
+ `<div class="kpis"><div class="kpi"><b>${pend.length}</b><span>Pendientes de facturar</span></div><div class="kpi"><b>${eur(pend.reduce((s,a)=>s+albBase(a),0))}</b><span>Base pendiente de facturar</span></div><div class="kpi"><b>${pend.filter(a=>!a.fir).length}</b><span>Sin firma del cliente</span></div></div>
+ <div class="bar"><button class="btn go" data-act="facturar" ${sel.length?'':'disabled'}>Facturar seleccionados (${sel.length})</button><span class="note" style="margin:0">${clis.size>1?'<span class="lowtxt">Selecciona albaranes de un solo cliente.</span>':'Marca albaranes de un mismo cliente para agruparlos en una factura.'}</span></div>
+ <div class="split ${docSel&&docSel[0]==='a'?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th></th><th>Albarán</th><th>Fecha</th><th>Cliente</th><th>Trabajo</th><th>OT</th><th>Firma</th><th class="r">Base</th><th>Estado</th></tr></thead><tbody>
+ ${ALB.slice().reverse().map(a=>`<tr data-doc="a:${a.id}" class="${docSel&&docSel[1]===a.id?'sel':''}"><td>${a.fac?'':`<input type="checkbox" data-sa="${a.id}" ${selAlb.has(a.id)?'checked':''} aria-label="Seleccionar ${a.id}">`}</td><td class="id">${a.id}</td><td>${a.f}</td><td>${a.cli}</td><td>${a.d}</td><td>${a.ot?'#'+a.ot:'—'}</td><td>${a.fir?'Firmado':'<span class="lowtxt">Pendiente</span>'}</td><td class="r">${eur(albBase(a))}</td><td>${a.fac?`<span class="pill s-done">Facturado ${a.fac}</span>`:'<span class="pill s-wait">Pendiente</span>'}</td></tr>`).join('')}
+ </tbody></table></div>${docSel&&docSel[0]==='a'?`<aside class="det"><button class="x" data-act="dclose" aria-label="Cerrar">×</button><h2>Vista del albarán</h2>${docAlb(ALB.find(a=>a.id===docSel[1]))}<div class="bar" style="margin-top:10px"><button class="btn" data-act="pdf">PDF</button><button class="btn" data-act="mail">Enviar al cliente</button>${ALB.find(a=>a.id===docSel[1]).fir?'':'<button class="btn" data-act="firmar">Recoger firma</button>'}</div></aside>`:''}</div>
+ <p class="note">Los albaranes salen de las OT terminadas y de las salidas cerradas: piezas con el descuento del cliente, horas y desplazamiento (${eur(SALF)} por salida + ${eur(KM)}/km). Datos del emisor de ejemplo.</p>`;
+}
+function vFacturas(){
+ const em=FAC.filter(x=>!x.neg);const pc=FAC.filter(x=>x.st!=='Cobrada'&&x.st!=='Anulada'&&!x.neg);
+ const mes=FAC.filter(x=>x.f.endsWith('/12/2026')||x.f.endsWith('/11/2026')).reduce((s,x)=>s+facBase(x),0);
+ const pcl={'Emitida':'s-wait','Cobrada':'s-done','Vencida':'s-bad','Anulada':'s-new','Rectificativa':'s-diag'};
+ return head('Facturas','Facturación · Serie F (ordinarias) y serie R (rectificativas)','<button class="btn" data-go="albaranes">Facturar albaranes</button>')+
+ `<div class="kpis"><div class="kpi"><b>${eur(mes)}</b><span>Base facturada nov.–dic.</span></div><div class="kpi"><b>${eur(pc.reduce((s,x)=>s+facBase(x)*(1+IVA),0))}</b><span>Pendiente de cobro (con IVA)</span></div><div class="kpi"><b style="color:var(--bad)">${FAC.filter(x=>x.st==='Vencida').length}</b><span>Facturas vencidas</span></div><div class="kpi"><b>${eur(FAC.reduce((s,x)=>s+facBase(x)*IVA,0))}</b><span>IVA repercutido (modelo 303)</span></div></div>
+ <div class="split ${docSel&&docSel[0]==='f'?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th>Factura</th><th>Fecha</th><th>Vencimiento</th><th>Cliente</th><th>Albaranes</th><th class="r">Base</th><th class="r">IVA</th><th class="r">Total</th><th>Cobro</th><th>VERI*FACTU</th></tr></thead><tbody>
+ ${FAC.slice().reverse().map(x=>{const b=facBase(x);return `<tr data-doc="f:${x.id}" class="${docSel&&docSel[1]===x.id?'sel':''}"><td class="id">${x.id}</td><td>${x.f}</td><td>${x.v}</td><td>${x.cli}</td><td>${x.alb.length}</td><td class="r">${eur(b)}</td><td class="r">${eur(b*IVA)}</td><td class="r">${eur(b*(1+IVA))}</td><td><span class="pill ${pcl[x.st]}">${x.st}</span></td><td>${x.vf}</td></tr>`}).join('')}
+ </tbody></table></div>${docSel&&docSel[0]==='f'?(()=>{const x=FAC.find(z=>z.id===docSel[1]);return `<aside class="det"><button class="x" data-act="dclose" aria-label="Cerrar">×</button><h2>Vista de la factura</h2>${docFac(x)}<div class="bar" style="margin-top:10px"><button class="btn" data-act="pdf">PDF</button><button class="btn" data-act="mail">Enviar por correo</button>${!x.neg&&x.st!=='Cobrada'&&x.st!=='Anulada'?'<button class="btn go" data-act="cobrar">Marcar cobrada</button>':''}${!x.neg&&x.st!=='Anulada'?'<button class="btn" data-act="rect">Rectificar</button>':''}</div>
+ <h3>Para la contabilidad (siguiente fase)</h3><p class="note" style="margin:0">Cada línea ya lleva su tipo: recambios → 700, mano de obra y desplazamiento → 705, IVA → 477, cliente → 430. Falta decidir cómo se contabiliza.</p></aside>`})():''}</div>
+ <p class="note">Numeración correlativa por serie y año. Una factura emitida no se borra: se corrige con una rectificativa. Cada alta se registraría en VERI*FACTU (registro firmado y QR); en el mockup ese envío es simulado.</p>`;
+}
+const R={albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
 offer.maq=0;offer.mdesc='Carretilla diésel 3,0 t, mástil triple 4,7 m';
 function render(){nav();$('#main').innerHTML=R[view]();}
-function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;view=nv;render();$('#main').scrollTop=0}
+function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
 function nextOf(){return 'OF-2026-0'+(61+OF.length)}
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
+ const t=e.target.closest('[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
  if(t.dataset.pedir!=null||t.dataset.recv!=null){}else if(t.dataset.f){const [k,id]=t.dataset.f.split(':');ficha={kind:k,id};ftab='datos';if(t.dataset.goart){location.hash='articulos'}else render();return}
+ if(t.dataset.doc){if(e.target.closest('input'))return;const [k,id]=t.dataset.doc.split(':');docSel=[k,id];render();return}
  if(t.dataset.ftab){ftab=t.dataset.ftab;render();return}
  if(t.dataset.imain){const o=src(ficha.kind,ficha.id);const [im]=o.img.splice(+t.dataset.imain,1);o.img.unshift(im);render();return}
  if(t.dataset.idel){const o=src(ficha.kind,ficha.id);o.img.splice(+t.dataset.idel,1);render();return}
@@ -498,6 +572,16 @@ document.addEventListener('click',e=>{
  if(a==='toofer'){const o=OT.find(x=>x.id===selOT);offer={k:'Recambios',cli:mq(o.mq).cli,lines:o.pz.map(l=>[...l]),hrs:o.est,dto:0,maq:0,mdesc:offer.mdesc};location.hash='ofertas'}
  if(a==='saveof'){const sub=offer.lines.reduce((s,[id,n])=>s+pz(id).v*n,0)+(offer.k==='Máquina nueva'?offer.maq:0)+offer.hrs*HR;OF.push({id:nextOf(),k:offer.k,cli:offer.cli,ref:offer.k==='Máquina nueva'?offer.mdesc:'Recambios y mano de obra',imp:sub*(1-offer.dto/100),st:'Borrador'});toast('Oferta guardada como borrador');render()}
  if(a==='reorder'){let n=0;P.filter(low).forEach(p=>{if(!PED.some(d=>d.st!=='Recibido'&&d.lin.some(l=>l[0]===p.id))){PED.unshift({id:'PED-2026-'+(119+n),pv:p.pv,f:'04/12/2026',lin:[[p.id,p.min*2-p.st]],st:'Borrador',ent:'—',ot:null});n++}});toast(n?`${n} pedidos en borrador`:'Todo lo bajo mínimo ya está pedido');location.hash='pedidos';render()}
+ if(a==='dclose'){docSel=null;render()}
+ if(a==='pdf')toast('Se generaría el PDF con la plantilla de la empresa');
+ if(a==='mail')toast('Se enviaría al correo del cliente con el PDF adjunto');
+ if(a==='firmar'){ALB.find(x=>x.id===docSel[1]).fir=1;toast('Firma recogida en la tablet');render()}
+ if(a==='albman')toast('Se abriría un albarán en blanco: cliente, líneas de piezas, horas y desplazamiento');
+ if(a==='facturar'){const sel=[...selAlb].map(id=>ALB.find(x=>x.id===id));const cl=new Set(sel.map(x=>x.cli));if(cl.size!==1){toast('Selecciona albaranes de un solo cliente');return}if(sel.some(x=>!x.fir)){toast('Hay albaranes sin firmar: recoge la firma antes de facturar');return}
+  const n='F-2026-0'+(408+FAC.filter(x=>!x.neg).length);const cli=sel[0].cli;FAC.push({id:n,f:HOY,v:venc(cli),cli,alb:sel.map(x=>x.id),st:'Emitida',vf:'Registrada'});sel.forEach(x=>x.fac=n);selAlb.clear();toast(`Factura ${n} emitida y registrada`);docSel=['f',n];location.hash='facturas';render()}
+ if(a==='cobrar'){FAC.find(x=>x.id===docSel[1]).st='Cobrada';toast('Cobro registrado');render()}
+ if(a==='rect'){const x=FAC.find(z=>z.id===docSel[1]);const n='R-2026-000'+(1+FAC.filter(z=>z.neg).length);x.st='Anulada';FAC.push({id:n,f:HOY,v:HOY,cli:x.cli,alb:x.alb,st:'Rectificativa',vf:'Registrada',neg:true,rect:x.id});docSel=['f',n];toast(`Rectificativa ${n} emitida`);render()}
+ if(a==='mkalb'){const o=OT.find(x=>x.id===selOT);const m=mq(o.mq);const sl=SAL.filter(x=>x.ot===o.id&&x.km);const id='ALB-2026-0'+(234+ALB.filter(x=>x.id>'ALB-2026-0233').length);ALB.push({id,f:HOY,cli:m.cli,ot:o.id,d:`${o.t} · ${m.mod}`,l:[...o.pz.map(([p,n])=>['pz',p,n]),['mo',o.hrs||o.est],...sl.map(x=>['sal',x.km])],fir:0,fac:null});toast(`Albarán ${id} generado`);docSel=['a',id];location.hash='albaranes'}
  if(a==='fclose'){ficha=null;render()}
  if(a==='fedit')toast('Se abriría el formulario de edición de la ficha');
  if(a==='addref')toast('Se añadiría una línea: marca, referencia y coste');
@@ -508,6 +592,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-ot],[data-f]');if(t&&t.tagName!=='INPUT')t.click()}});
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.dataset.sa){t.checked?selAlb.add(t.dataset.sa):selAlb.delete(t.dataset.sa);render();return}
  if(t.id==='fst'){fSt=t.value;render()}
  if(t.dataset.chk!=null){OT.find(x=>x.id===selOT).chk[+t.dataset.chk][1]=t.checked?1:0}
  if(t.id==='ok'){offer.k=t.value;if(offer.k==='Máquina nueva'&&!offer.maq)offer.maq=31800;render()}
