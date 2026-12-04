@@ -153,6 +153,12 @@ dt{color:var(--mut)}dd{margin:0}
 .tbig{font-size:40px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;color:var(--ok);margin-top:6px}
 .sigc{width:100%;height:120px;background:#fff;border:1px dashed var(--mut);border-radius:8px;touch-action:none;margin-bottom:6px}
 @media(max-width:1000px){.mov{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+.sh{font-size:15px;margin:20px 0 8px}
+.upl{position:relative;display:inline-block}.upl input,.cell input{position:absolute;width:1px;height:1px;opacity:0}
+.mx td,.mx th{white-space:nowrap}.mx td:first-child{white-space:normal;min-width:220px}
+.cell{display:inline-block;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid currentColor;cursor:pointer;position:relative}
+.cell:focus-within{outline:2px solid var(--acc)}
+.qrb{display:flex;gap:12px;align-items:center}.qrb svg{width:84px;height:84px;flex:none;background:#fff;padding:4px;border-radius:6px}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:320px}
 .toast.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -191,6 +197,7 @@ bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/>',
 note:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
 phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
 fleet:'<path d="M1 15V8h10v7M11 11h4l3 3v1h-7"/><circle cx="5" cy="16" r="1.6"/><circle cx="15" cy="16" r="1.6"/><path d="M19 6h4M21 4v4"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
 truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'
@@ -204,6 +211,7 @@ const VIEWS=[
  ['flota','Flota de vehículos','fleet','Taller'],
  ['movil','App del mecánico','phone','Taller'],
  ['maquinas','Máquinas','mach','Taller'],
+ ['cae','Documentación CAE','shield','Prevención'],
  ['piezas','Inventario de piezas','box','Recambios'],
  ['pedidos','Pedidos a proveedor','cart','Recambios'],
  ['albaranes','Albaranes','note','Facturación'],
@@ -285,6 +293,26 @@ const FL=[
  {mat:'1288-MKZ',mod:'Iveco Daily 72C con plataforma',tipo:'Camión portamáquinas',km:132900,itv:'20/05/2027',seg:'31/03/2027',rev:135000,asig:'—',l100:13.5,mant:[['02/10/2026','Revisión plataforma y cabrestante',540],['15/05/2026','ITV y tacógrafo',190]]},
  {mat:'7765-LZP',mod:'Dacia Dokker Van 1.5 dCi',tipo:'Vehículo de apoyo',km:148300,itv:'09/01/2027',seg:'09/01/2027',rev:150000,asig:'Ana G.',l100:5.6,mant:[['18/08/2026','Embrague',690]]}
 ];
+const DE=[
+ {k:'rnt',n:'RNT · relación nominal de trabajadores (antiguo TC2)',o:'Seguridad Social (TGSS)',per:'Mensual',m:1,em:'30/11/2026',ca:'31/12/2026'},
+ {k:'rlc',n:'RLC · recibo de liquidación de cotizaciones (antiguo TC1) y justificante de pago',o:'Seguridad Social (TGSS)',per:'Mensual',m:1,em:'30/11/2026',ca:'31/12/2026'},
+ {k:'tgss',n:'Certificado de estar al corriente con la Seguridad Social',o:'Sede electrónica de la Seguridad Social',per:'Mensual',m:1,em:'02/12/2026',ca:'02/01/2027'},
+ {k:'aeat',n:'Certificado de estar al corriente con Hacienda (contratistas, art. 43 LGT)',o:'Agencia Tributaria',per:'Anual',m:12,em:'15/09/2026',ca:'15/09/2027'},
+ {k:'rc',n:'Póliza de responsabilidad civil y recibo pagado',o:'Aseguradora',per:'Anual',m:12,em:'31/03/2026',ca:'31/03/2027'},
+ {k:'er',n:'Evaluación de riesgos y planificación preventiva',o:'Servicio de prevención',per:'Anual',m:12,em:'10/02/2026',ca:'10/02/2027'},
+ {k:'spa',n:'Concierto con el servicio de prevención ajeno',o:'Servicio de prevención',per:'Anual',m:12,em:'01/01/2026',ca:'31/12/2026'}
+];
+const DT=[['dni','DNI / NIE',120],['idc','Alta en la Seguridad Social (IDC)',0],['prl','Formación PRL del puesto (art. 19 LPRL)',36],['med','Reconocimiento médico: apto',12],['epi','Entrega de EPIs firmada',0],['car','Formación operador de carretillas (UNE 58451)',60],['pemp','Formación plataformas elevadoras PEMP (UNE 58923)',60],['aut','Autorización de uso de equipos',0]];
+const DTW={
+ 'Raúl P.':{dni:'12/05/2031',idc:'—',prl:'14/03/2028',med:'20/06/2027',epi:'—',car:'30/11/2026',pemp:'08/10/2029',aut:'—'},
+ 'Ana G.':{dni:'03/02/2030',idc:'—',prl:'22/09/2027',med:'11/04/2027',epi:'—',car:'15/06/2029',pemp:null,aut:'—'},
+ 'Luis M.':{dni:'27/08/2029',idc:'—',prl:'05/05/2028',med:'14/12/2026',epi:'—',car:'02/02/2030',pemp:'19/01/2028',aut:'—'}
+};
+const CAE={'Logística Henares S.L.':['Dokify',['rnt','rlc','tgss','aeat','rc','er','idc','prl','med','epi','car']],'Áridos del Jarama':['CTAIMA',['rnt','tgss','aeat','rc','spa','idc','prl','med','epi','car']],'Frío Centro S.A.':['e-coordina',['rnt','rlc','tgss','rc','idc','prl','med','epi','car']],'Montajes Vallecas':['Por correo',['tgss','rc','idc','prl','pemp']],'Talleres Moreno':['No la exige',[]],'Eventos Madrid Sur':['Por correo',['rnt','tgss','idc','prl','med','pemp']],'Autos Getafe':['Por correo',['rnt','tgss','rc','idc','prl']]};
+const dSt=ca=>{if(ca==null)return ['Falta','s-bad',2];if(ca==='—')return ['Vigente','s-done',0];const d=Math.round((pd(ca)-pd('04/12/2026'))/864e5);return d<0?['Caducado '+ca,'s-bad',2]:d<=30?[d===0?'Caduca hoy':'Caduca en '+d+' días','s-wait',1]:['Vigente hasta '+ca,'s-done',0]};
+const docName=k=>(DE.find(d=>d.k===k)||{}).n||(DT.find(d=>d[0]===k)||[])[1];
+function caeFalta(tec,cli){const r=(CAE[cli]||['',[]])[1];return r.filter(k=>{const d=DE.find(x=>x.k===k);return dSt(d?d.ca:DTW[tec][k])[2]===2})}
+const addM=(m)=>{const d=pd('04/12/2026');d.setMonth(d.getMonth()+m);return fd(d)};
 const flOf=v=>FL.find(x=>v&&v.includes(x.mat));
 let selFl=null, appTec='Raúl P.', appScr=['hoy'], tmr=null, kmIn='';
 const days=t=>Math.round((pd(t)-pd('04/12/2026'))/864e5);
@@ -525,8 +553,8 @@ function vSalidas(){
  <div class="kpi"><b>${hoy.length}</b><span>Salidas hoy</span></div>
  <div class="kpi"><b>${hoy.reduce((a,x)=>a+(x.km||0),0)} km</b><span>Recorridos hoy (cerradas)</span></div></div>
  <div class="ofl"><div>
- <div class="scroll"><table class="stack wide"><thead><tr><th>Salida</th><th>Mecánico</th><th>Cliente</th><th>Motivo</th><th>OT</th><th>Vehículo</th><th>Salida</th><th>Llegada</th><th>Regreso</th><th class="r">Km</th><th>Estado</th><th></th></tr></thead><tbody>
- ${hoy.map(x=>{const i=SAL.indexOf(x);return `<tr><td class="id">${x.id}</td><td>${x.tec}</td><td>${x.cli}</td><td>${x.mot}</td><td>${x.ot?`<span class="id" data-ot="${x.ot}" style="cursor:pointer">#${x.ot}</span>`:'—'}</td><td>${x.veh}</td><td>${x.h}</td><td>${x.ll||'—'}</td><td>${x.reg||'—'}</td><td class="r">${x.st==='Regresado'?x.km:x.st==='En cliente'?`<input class="km" type="number" min="0" placeholder="km" data-km="${i}" aria-label="Kilómetros" value="${x.km??''}">`:'—'}</td><td><span class="pill ${SPC[x.st]}">${x.st}</span></td><td>${next[x.st]?`<button class="btn" data-sal="${i}">${next[x.st]}</button>`:''}</td></tr>`}).join('')}
+ <div class="scroll"><table class="stack wide"><thead><tr><th>Salida</th><th>Mecánico</th><th>Cliente</th><th>Motivo</th><th>OT</th><th>Vehículo</th><th>Doc. CAE</th><th>Salida</th><th>Llegada</th><th>Regreso</th><th class="r">Km</th><th>Estado</th><th></th></tr></thead><tbody>
+ ${hoy.map(x=>{const i=SAL.indexOf(x);return `<tr><td class="id">${x.id}</td><td>${x.tec}</td><td>${x.cli}</td><td>${x.mot}</td><td>${x.ot?`<span class="id" data-ot="${x.ot}" style="cursor:pointer">#${x.ot}</span>`:'—'}</td><td>${x.veh}</td><td>${(()=>{const f=caeFalta(x.tec,x.cli);return f.length?`<span class="lowtxt">Falta: ${f.map(docName).join(', ')}</span>`:(CAE[x.cli]||[''])[0]==='No la exige'?'No la exige':'<span style="color:var(--ok);font-weight:600">En regla</span>'})()}</td><td>${x.h}</td><td>${x.ll||'—'}</td><td>${x.reg||'—'}</td><td class="r">${x.st==='Regresado'?x.km:x.st==='En cliente'?`<input class="km" type="number" min="0" placeholder="km" data-km="${i}" aria-label="Kilómetros" value="${x.km??''}">`:'—'}</td><td><span class="pill ${SPC[x.st]}">${x.st}</span></td><td>${next[x.st]?`<button class="btn" data-sal="${i}">${next[x.st]}</button>`:''}</td></tr>`}).join('')}
  </tbody></table></div>
  <h2 style="font-size:15px;margin:18px 0 8px">Agenda de la semana que viene</h2>
  <div class="scroll"><div class="ag"><div class="h"></div>${days.map(d=>`<div class="h">${d}</div>`).join('')}${TEC.map(t=>`<div class="h">${t}</div>${AG[t].map(v=>`<div class="${v!=='—'?'on':''}">${v}</div>`).join('')}`).join('')}</div></div></div>
@@ -610,9 +638,13 @@ function appBody(){
   ${tmr?`<div class="acard run" data-app="ot:${tmr.ot}">Trabajando en OT #${tmr.ot}<b id="tmr">${fmtT(Date.now()-tmr.t)}</b></div>`:''}
   <div class="alab">Mis salidas de hoy</div>${mis.map(x=>`<div class="acard" data-app="sal:${SAL.indexOf(x)}"><div class="arow"><b>${x.cli}</b><span class="pill ${SPC[x.st]}">${x.st}</span></div><div class="am">${x.h} · ${x.mot}</div><div class="am">${x.veh}</div></div>`).join('')||'<div class="am">Sin salidas.</div>'}
   <div class="alab">Mis órdenes de trabajo</div>${ots.map(o=>`<div class="acard" data-app="ot:${o.id}"><div class="arow"><b>#${o.id}</b>${pill(o.st)}</div><div>${o.t}</div><div class="am">${mq(o.mq).mod} · ${o.hrs} h de ${o.est} h</div></div>`).join('')||'<div class="am">Sin OT asignadas.</div>'}`;
+ if(sc==='doc'){const req=new Set(Object.values(CAE).flatMap(c=>c[1]));return `<div class="ah2">Mi documentación</div><div class="asub">Para enseñar en la portería del cliente</div>
+  <div class="acard qrb" style="cursor:default"><svg viewBox="0 0 21 21">${Array.from({length:160},(_,i)=>`<rect x="${(i*5+appTec.length)%21}" y="${(i*13)%21}" width="1" height="1"/>`).join('')}<rect x="0" y="0" width="7" height="7" fill="none" stroke="#000"/><rect x="14" y="0" width="7" height="7" fill="none" stroke="#000"/><rect x="0" y="14" width="7" height="7" fill="none" stroke="#000"/></svg><div><b>${appTec}</b><div class="am">${EMI.n}</div><div class="am">El QR abre la carpeta de documentos vigentes</div></div></div>
+  <div class="alab">Empresa</div>${DE.filter(d=>['rnt','rlc','tgss','rc'].includes(d.k)).map(d=>{const x=dSt(d.ca);return `<div class="acard" style="cursor:default"><div class="arow"><span>${d.n.split(' ·')[0].split(' (')[0]}</span><span class="pill ${x[1]}">${x[2]?x[0]:'Vigente'}</span></div></div>`}).join('')}
+  <div class="alab">Personal</div>${DT.filter(d=>req.has(d[0])).map(d=>{const x=dSt(DTW[appTec][d[0]]);return `<div class="acard" style="cursor:default"><div class="arow"><span>${d[1].split(' (')[0]}</span><span class="pill ${x[1]}">${x[2]?x[0]:'Vigente'}</span></div></div>`}).join('')}`}
  if(sc==='sal'){const x=SAL[arg];const v=flOf(x.veh);
   const step={'Programada':['Iniciar salida','Se guarda la hora de salida y los km del vehículo.',1],'En ruta':['He llegado al cliente','Se guarda la hora de llegada.',0],'En cliente':['Regreso al taller','Indica los km del cuentakilómetros al volver.',1]}[x.st];
-  return `<button class="aback" data-app="hoy">‹ Hoy</button><div class="ah2">${x.cli}</div><div class="asub">${x.id} · ${x.mot}</div>
+  return `<button class="aback" data-app="hoy">‹ Hoy</button><div class="ah2">${x.cli}</div><div class="asub">${x.id} · ${x.mot}</div>${(()=>{const f=caeFalta(x.tec,x.cli);return f.length?`<div class="acard" style="border-color:var(--bad);color:var(--bad);cursor:default">Te falta documentación para este cliente: ${f.map(docName).join(', ')}</div>`:''})()}
   <div class="acard"><div class="tl">${['Salida','Llegada','Regreso'].map((l,i)=>`<div class="${[x.h&&x.st!=='Programada',x.ll,x.reg][i]?'ok':''}"><span>${l}</span><b>${[x.st!=='Programada'?x.h:'—',x.ll||'—',x.reg||'—'][i]}</b></div>`).join('')}</div>
   <div class="am">${x.veh}${v?' · '+v.km.toLocaleString('es-ES')+' km':''}${x.km?' · recorridos '+x.km+' km':''}</div></div>
   ${step?`${step[2]?`<label class="alab" for="akm">Cuentakilómetros ${x.st==='Programada'?'al salir':'al volver'}</label><input id="akm" class="ain" type="number" inputmode="numeric" value="${kmIn||(v?v.km+(x.st==='En cliente'?(x.km0?0:0):0):'')}">`:''}
@@ -631,7 +663,7 @@ function vMovil(){
  return head('App del mecánico','Taller · Aplicación para el móvil de los técnicos')+
  `<div class="mov"><div><div class="bar"><label for="atec" style="font-weight:600">Ver como</label><select id="atec">${TEC.map(t=>`<option ${t===appTec?'selected':''}>${t}</option>`).join('')}</select></div>
  <div class="phone"><div class="pst"><span>${hm()}</span><span>4G ▮▮▮ 82%</span></div><div class="ahd">Taller · App de campo</div><div class="abody" id="abody">${appBody()}</div>
- <div class="anav"><button data-app="hoy" class="${appScr[0]==='hoy'?'on':''}">Hoy</button><button data-act="appsync">Sincronizar</button></div></div></div>
+ <div class="anav"><button data-app="hoy" class="${appScr[0]==='hoy'?'on':''}">Hoy</button><button data-app="doc" class="${appScr[0]==='doc'?'on':''}">Mi documentación</button><button data-act="appsync">Sincronizar</button></div></div></div>
  <div class="box" style="align-self:start"><h2>Cómo funciona</h2><div class="in">
  <p style="margin-top:0">Es una aplicación web que el mecánico instala en el móvil desde el navegador (Android o iPhone), con su usuario de OpenProject.</p>
  <ul style="padding-left:1.2em;margin:0 0 10px"><li><b>Salidas:</b> un botón por paso (salir, llegar, volver). Guarda la hora real y los km del vehículo; al volver, los km se suman a la ficha de la furgoneta.</li>
@@ -640,7 +672,27 @@ function vMovil(){
  <li><b>Sin cobertura:</b> lo marcado se guarda en el móvil y se envía al recuperar la conexión.</li></ul>
  <p class="note" style="margin:0">Prueba aquí: abre la salida de Talleres Moreno y pulsa los botones. Los cambios se ven en Salidas, Flota, Órdenes de trabajo y Partes de horas.</p></div></div></div>`;
 }
-const R={flota:vFlota,movil:vMovil,albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
+function vCae(){
+ const emOk=DE.filter(d=>dSt(d.ca)[2]===0).length;const soon=[...DE.map(d=>dSt(d.ca)),...TEC.flatMap(t=>DT.map(d=>dSt(DTW[t][d[0]])))].filter(x=>x[2]===1).length;
+ const bad=[...DE.filter(d=>dSt(d.ca)[2]===2).map(d=>d.n),...TEC.flatMap(t=>DT.filter(d=>dSt(DTW[t][d[0]])[2]===2).map(d=>t+': '+d[1]))];
+ return head('Documentación CAE y PRL','Prevención · Coordinación de actividades empresariales (RD 171/2004)')+
+ `<div class="kpis"><div class="kpi"><b>${emOk}/${DE.length}</b><span>Documentos de empresa vigentes</span></div><div class="kpi"><b style="color:var(--bad)">${bad.length}</b><span>Caducados o que faltan</span></div><div class="kpi"><b style="color:var(--warn)">${soon}</b><span>Caducan en 30 días</span></div><div class="kpi"><b>${Object.values(CAE).filter(c=>c[0]!=='No la exige').length}</b><span>Clientes que la exigen</span></div></div>
+ ${bad.length?`<div class="box" style="margin-bottom:14px"><h2>Hay que renovar</h2><div class="in">${bad.map(b=>`<div class="lowtxt" style="padding:2px 0">${b}</div>`).join('')}</div></div>`:''}
+ <h2 class="sh">Documentación de la empresa</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Documento</th><th>Se obtiene en</th><th>Renovación</th><th>Emitido</th><th>Estado</th><th></th></tr></thead><tbody>
+ ${DE.map(d=>{const x=dSt(d.ca);return `<tr><td>${d.n}</td><td>${d.o}</td><td>${d.per}</td><td>${d.em}</td><td><span class="pill ${x[1]}">${x[0]}</span></td><td><label class="btn upl">Subir nuevo<input type="file" accept=".pdf,image/*" data-cupd="E:${d.k}"></label></td></tr>`}).join('')}
+ </tbody></table></div>
+ <h2 class="sh">Documentación de cada mecánico</h2>
+ <div class="scroll"><table class="mx"><thead><tr><th>Documento</th>${TEC.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>
+ ${DT.map(d=>`<tr><td>${d[1]}</td>${TEC.map(t=>{const x=dSt(DTW[t][d[0]]);return `<td><label class="cell ${x[1]}" title="Subir documento">${x[0]}<input type="file" accept=".pdf,image/*" data-cupd="T:${t}:${d[0]}"></label></td>`}).join('')}</tr>`).join('')}
+ </tbody></table></div>
+ <h2 class="sh">Qué pide cada cliente y quién puede ir</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Cómo la entrega</th><th>Documentos exigidos</th>${TEC.map(t=>`<th>${t}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${Object.entries(CAE).map(([c,[pl,req]])=>`<tr><td>${c}</td><td>${pl}</td><td class="r">${req.length}</td>${TEC.map(t=>{const f=caeFalta(t,c);return `<td>${f.length?`<span class="lowtxt" title="${f.map(docName).join(', ')}">No: ${f.map(k=>DT.find(d=>d[0]===k)?DT.find(d=>d[0]===k)[1].split(' (')[0]:docName(k).split(' ·')[0]).join(', ')}</span>`:'<span style="color:var(--ok);font-weight:600">Puede ir</span>'}</td>`}).join('')}<td>${req.length?`<button class="btn" data-pack="${c}">Preparar envío</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>
+ <p class="note">Cada mes se suben el RNT, el RLC y el certificado de la Seguridad Social; la extensión avisa 30 días antes de cada caducidad y no deja programar una salida si al mecánico le falta algo que exige ese cliente. La validez de cada documento es configurable. Datos de ejemplo.</p>`;
+}
+const R={cae:vCae,flota:vFlota,movil:vMovil,albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
 offer.maq=0;offer.mdesc='Carretilla diésel 3,0 t, mástil triple 4,7 m';
 function render(){nav();$('#main').innerHTML=R[view]();}
 function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(selFl&&nv!=='flota')selFl=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
@@ -648,6 +700,7 @@ function nextOf(){return 'OF-2026-0'+(61+OF.length)}
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-app],[data-fl],[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
  if(t.dataset.pedir!=null||t.dataset.recv!=null){}else if(t.dataset.f){const [k,id]=t.dataset.f.split(':');ficha={kind:k,id};ftab='datos';if(t.dataset.goart){location.hash='articulos'}else render();return}
+ if(t.dataset.pack){const c=t.dataset.pack;const [pl,req]=CAE[c];toast(`Paquete para ${c} (${pl}): ${req.length} documentos de empresa y de cada mecánico, listos para subir`);return}
  if(t.dataset.app){const [k,v]=t.dataset.app.split(':');appScr=[k,v];kmIn='';render();return}
  if(t.dataset.fl){selFl=t.dataset.fl;render();return}
  if(t.dataset.doc){if(e.target.closest('input'))return;const [k,id]=t.dataset.doc.split(':');docSel=[k,id];render();return}
@@ -695,12 +748,13 @@ document.addEventListener('click',e=>{
  if(a==='fedit')toast('Se abriría el formulario de edición de la ficha');
  if(a==='addref')toast('Se añadiría una línea: marca, referencia y coste');
  if(a==='fnew')toast('Se abriría una ficha nueva en blanco');
- if(a==='newsal'){const ot=$('#so').value;SAL.push({id:'SAL-0'+(312+SAL.length-1),tec:$('#st').value,f:'04/12/2026',cli:$('#sc').value,ot:ot?+ot:null,veh:$('#sv').value,mot:$('#sm').value,h:$('#sh').value,ll:'',reg:'',km:null,st:'Programada'});toast('Salida programada');render()}
+ if(a==='newsal'){const ot=$('#so').value;const fl=caeFalta($('#st').value,$('#sc').value);if(fl.length){toast(`${$('#st').value} no puede ir a ${$('#sc').value}: ${fl.map(docName).join(', ')}`);return}SAL.push({id:'SAL-0'+(312+SAL.length-1),tec:$('#st').value,f:'04/12/2026',cli:$('#sc').value,ot:ot?+ot:null,veh:$('#sv').value,mot:$('#sm').value,h:$('#sh').value,ll:'',reg:'',km:null,st:'Programada'});toast('Salida programada');render()}
  if(a==='newot')toast('Se abriría el formulario de OT con máquina, síntoma y prioridad');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-ot],[data-f]');if(t&&t.tagName!=='INPUT')t.click()}});
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.dataset.cupd&&t.files.length){const p=t.dataset.cupd.split(':');if(p[0]==='E'){const d=DE.find(x=>x.k===p[1]);d.em='04/12/2026';d.ca=addM(d.m);toast(`${d.n.split(' ·')[0]} actualizado`)}else{const m=DT.find(x=>x[0]===p[2])[2];DTW[p[1]][p[2]]=m?addM(m):'—';toast(`Documento de ${p[1]} actualizado`)}render();return}
  if(t.id==='atec'){appTec=t.value;appScr=['hoy'];render();return}
  if(t.id==='akm'){kmIn=t.value}
  if(t.dataset.achk){const [o,i]=t.dataset.achk.split(':');OT.find(z=>z.id===+o).chk[+i][1]=t.checked?1:0;return}
