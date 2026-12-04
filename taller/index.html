@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller OpenProject mockup</title>
+<style>
+/* VOICE work: an OpenProject 18 module that looks shipped, dense and calm
+   IDEA the workshop's own job card (orden de trabajo) living inside OpenProject's chrome
+   PICTURE the working screens themselves: work-package table, board, OT detail, stock, orders, quote builder
+   COLOUR OpenProject header blue #1a67a3, dark main menu, white work area, Primer green/red/amber status
+   TYPE system UI stack like OpenProject/Primer
+   LAYOUT header + left main menu + content; on phones the menu becomes a scrolling top strip */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--soft:light-dark(#f6f8fa,#161b22);--ink:light-dark(#1f2328,#e6edf3);--mut:light-dark(#59636e,#9198a1);--line:light-dark(#d1d9e0,#30363d);--hdr:light-dark(#1a67a3,#10324f);--side:light-dark(#333739,#151a20);--acc:light-dark(#1a67a3,#58a6ff);--ok:light-dark(#1f883d,#3fb950);--bad:light-dark(#cf222e,#f85149);--warn:light-dark(#9a6700,#d29922);--sel:light-dark(#ddf4ff,#12263a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{height:52px;background:var(--hdr);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo svg{width:24px;height:24px}
+.proj{background:rgba(255,255,255,.14);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsp{flex:1}
+.hsearch{background:rgba(255,255,255,.14);border:0;border-radius:6px;padding:6px 10px;color:#fff;width:220px}
+.hsearch::placeholder{color:rgba(255,255,255,.75)}
+.av{width:30px;height:30px;border-radius:50%;background:#ffe28a;color:#5a4300;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:calc(100% - 52px)}
+nav{background:var(--side);color:#d9dde1;padding:10px 0;overflow-y:auto}
+nav .grp{font-size:12px;color:#9aa3ab;padding:14px 18px 4px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 18px;color:inherit;text-decoration:none;border-left:3px solid transparent}
+nav a:hover{background:rgba(255,255,255,.07)}
+nav a.on{background:rgba(255,255,255,.12);border-left-color:#5fb1f0;color:#fff;font-weight:600}
+nav a .n{margin-left:auto;font-size:12px;background:rgba(255,255,255,.16);border-radius:10px;padding:0 7px}
+nav svg{width:16px;height:16px;flex:none;opacity:.85}
+main{overflow:auto;padding:20px 24px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:34px;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn:focus-visible,nav a:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.crumb{color:var(--mut);font-size:13px;margin-bottom:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar input,.bar select,.fld input,.fld select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;min-height:34px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--sel);color:var(--acc);font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th{background:var(--soft);text-align:left;font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tbody tr.sel{background:var(--sel)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.id{color:var(--acc);white-space:nowrap}
+.pill{display:inline-block;border-radius:12px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.s-new{color:var(--mut)}.s-diag{color:#8250df}.s-wait{color:var(--warn)}.s-rep{color:var(--acc)}.s-done{color:var(--ok)}.s-bad{color:var(--bad)}
+.type{font-weight:600;font-size:12px;white-space:nowrap}
+.t-rep{color:#cf222e}.t-prev{color:#1f883d}.t-ins{color:#8250df}.t-of{color:#bc4c00}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.box h2{font-size:15px;margin:0;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.box .in{padding:12px 14px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:4px 0}
+.track{height:14px;background:var(--soft);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:var(--acc)}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.split.open{grid-template-columns:minmax(0,1fr) minmax(320px,440px)}
+.det{border:1px solid var(--line);border-radius:6px;padding:14px 16px;align-self:start;position:sticky;top:0}
+.det h2{font-size:18px;margin:4px 0 10px;line-height:1.25}
+.det h3{font-size:13px;color:var(--mut);margin:16px 0 6px;font-weight:600}
+dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 10px;margin:0}
+dt{color:var(--mut)}dd{margin:0}
+.x{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut);width:34px;height:34px}
+.chk label{display:flex;gap:8px;align-items:center;padding:3px 0}
+.chk input{width:16px;height:16px}
+.lowtxt{color:var(--bad);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px}
+.col h3{font-size:13px;margin:2px 4px 8px;display:flex;justify-content:space-between}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.card:hover{border-color:var(--acc)}
+.card .m{color:var(--mut);font-size:12px}
+.mi{display:flex;gap:10px;align-items:center}
+.mi svg{width:42px;height:42px;flex:none}
+.ofl{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:16px}
+.fld{display:grid;gap:4px;margin-bottom:10px}
+.fld label{font-weight:600;font-size:13px}
+.tot{font-variant-numeric:tabular-nums}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.tot .big{font-size:22px;font-weight:600;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.qty{width:64px;text-align:right}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative;background:var(--soft)}
+.gal figure.main{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.gal .ph{aspect-ratio:1;display:grid;place-items:center}
+.gal .ph img,.gal .ph svg{width:100%;height:100%;object-fit:cover}
+.gal figcaption{font-size:12px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal .ia{display:flex;border-top:1px solid var(--line)}
+.gal .ia button{flex:1;border:0;background:none;cursor:pointer;font-size:12px;padding:4px 0;color:var(--mut)}
+.gal .ia button:hover{color:var(--acc)}
+.up{display:grid;place-items:center;aspect-ratio:1;border:1px dashed var(--mut);border-radius:6px;cursor:pointer;color:var(--mut);font-size:13px;text-align:center;padding:6px}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up:focus-within{outline:2px solid var(--acc)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:12px 0 8px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:6px 10px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--acc);font-weight:600}
+.ag{display:grid;grid-template-columns:90px repeat(5,minmax(110px,1fr));min-width:680px}
+.ag div{padding:6px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13px}
+.ag .h{background:var(--soft);font-weight:600;color:var(--mut)}
+.ag .on{background:var(--sel)}
+.km{width:72px;text-align:right}
+@media(min-width:601px){.split>.scroll table{min-width:780px}.wide{min-width:1080px}}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:320px}
+.toast.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1000px){.split.open{grid-template-columns:minmax(0,1fr)}.det{position:static}.grid2,.ofl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}nav{display:flex;overflow-x:auto;padding:0;white-space:nowrap}nav .grp{display:none}nav a{border-left:0;border-bottom:3px solid transparent;padding:10px 12px;flex:none}nav a.on{border-bottom-color:#5fb1f0}.hsearch,.proj{display:none}main{padding:16px}dl{grid-template-columns:110px minmax(0,1fr)}.row{grid-template-columns:110px minmax(0,1fr) 40px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>OpenProject</div>
+  <div class="proj">Taller · Elevadores y carretillas</div>
+  <div class="hsp"></div>
+  <input class="hsearch" id="hsearch" placeholder="Buscar OT, máquina, pieza…" aria-label="Buscar">
+  <div class="av" title="Jefe de taller">JV</div>
+</header>
+<div class="app">
+  <nav id="nav" aria-label="Menú del proyecto"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const IC={
+home:'<path d="M3 11l9-7 9 7v9H3z"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
+board:'<rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="11"/><rect x="17" y="4" width="4" height="7"/>',
+mach:'<path d="M4 20V6h6l4 6h6v8zM4 12h10"/>',
+box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+cart:'<path d="M3 4h3l3 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>',
+doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+van:'<path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'
+};
+const svg=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${IC[k]}</svg>`;
+const VIEWS=[
+ ['inicio','Resumen','home','Taller'],
+ ['ordenes','Órdenes de trabajo','list','Taller'],
+ ['tablero','Tablero de reparaciones','board','Taller'],
+ ['salidas','Salidas de mecánicos','van','Taller'],
+ ['maquinas','Máquinas','mach','Taller'],
+ ['piezas','Inventario de piezas','box','Recambios'],
+ ['pedidos','Pedidos a proveedor','cart','Recambios'],
+ ['ofertas','Ofertas','doc','Comercial'],
+ ['horas','Partes de horas','time','Comercial'],
+ ['articulos','Artículos y referencias','tag','Maestros'],
+ ['clientes','Clientes','user','Maestros'],
+ ['proveedores','Proveedores','truck','Maestros']
+];
+const ST={new:['Nueva','s-new'],diag:['En diagnóstico','s-diag'],wait:['Espera recambio','s-wait'],rep:['En reparación','s-rep'],done:['Terminada','s-done']};
+const TY={rep:['Reparación','t-rep'],prev:['Mantenimiento preventivo','t-prev'],ins:['Revisión periódica','t-ins']};
+const M=[
+ {id:'MQ-001',k:'car',tipo:'Carretilla eléctrica',mod:'Linde E20 PH',sn:'H2X386T01234',cli:'Logística Henares S.L.',h:6420,rev:'15/01/2027',est:'En taller'},
+ {id:'MQ-002',k:'car',tipo:'Carretilla diésel',mod:'Toyota 8FD25',sn:'8FD25-41187',cli:'Áridos del Jarama',h:11850,rev:'02/02/2027',est:'En taller'},
+ {id:'MQ-003',k:'car',tipo:'Carretilla retráctil',mod:'Jungheinrich ETV 214',sn:'91640233',cli:'Frío Centro S.A.',h:8930,rev:'20/12/2026',est:'Operativa'},
+ {id:'MQ-004',k:'tij',tipo:'Plataforma de tijera',mod:'Genie GS-1932',sn:'GS3013A-71920',cli:'Montajes Vallecas',h:1240,rev:'10/12/2026',est:'En taller'},
+ {id:'MQ-005',k:'col',tipo:'Elevador 2 columnas',mod:'Ravaglioli KPX337',sn:'RV337-20811',cli:'Talleres Moreno',h:null,rev:'05/03/2027',est:'Operativa'},
+ {id:'MQ-006',k:'tij',tipo:'Plataforma de tijera',mod:'JLG 3246ES',sn:'1200045871',cli:'Eventos Madrid Sur',h:2075,rev:'18/12/2026',est:'Avería'},
+ {id:'MQ-007',k:'car',tipo:'Transpaleta eléctrica',mod:'Still EXU 16',sn:'516214000882',cli:'Logística Henares S.L.',h:3310,rev:'28/01/2027',est:'En taller'},
+ {id:'MQ-008',k:'col',tipo:'Elevador 4 columnas',mod:'Space 4.35',sn:'SP435-11902',cli:'Autos Getafe',h:null,rev:'11/12/2026',est:'Operativa'}
+];
+const OT=[
+ {id:1043,ty:'rep',st:'rep',mq:'MQ-001',t:'Fuga hidráulica en cilindro de elevación',tec:'Raúl P.',pr:'Alta',fin:'05/12/2026',hrs:3.5,est:6,pz:[['P-0112',1],['P-0230',2]],chk:[['Diagnóstico',1],['Desmontar cilindro',1],['Cambiar juntas',0],['Prueba de carga',0]]},
+ {id:1044,ty:'prev',st:'diag',mq:'MQ-002',t:'Mantenimiento 12.000 h',tec:'Ana G.',pr:'Normal',fin:'09/12/2026',hrs:1,est:5,pz:[['P-0101',1],['P-0102',1],['P-0145',8]],chk:[['Cambio aceite motor',0],['Filtros aire/combustible',0],['Revisión frenos',0],['Engrase mástil',0]]},
+ {id:1045,ty:'rep',st:'wait',mq:'MQ-004',t:'No eleva: fallo en bomba / motor DC',tec:'Raúl P.',pr:'Urgente',fin:'06/12/2026',hrs:2,est:4,pz:[['P-0318',1]],chk:[['Medir consumo motor',1],['Pedir bomba',1],['Montar bomba',0]]},
+ {id:1046,ty:'ins',st:'new',mq:'MQ-008',t:'Revisión anual de seguridad (UNE-EN 1493)',tec:'—',pr:'Normal',fin:'11/12/2026',hrs:0,est:2,pz:[],chk:[['Cables y poleas',0],['Topes mecánicos',0],['Certificado',0]]},
+ {id:1047,ty:'rep',st:'wait',mq:'MQ-007',t:'Batería no carga: celdas sulfatadas',tec:'Ana G.',pr:'Alta',fin:'10/12/2026',hrs:1.5,est:3,pz:[['P-0201',1]],chk:[['Prueba densímetro',1],['Oferta batería al cliente',1],['Sustitución',0]]},
+ {id:1048,ty:'rep',st:'diag',mq:'MQ-006',t:'Alarma de inclinación permanente',tec:'Luis M.',pr:'Alta',fin:'07/12/2026',hrs:.5,est:2,pz:[['P-0322',1]],chk:[['Leer códigos de error',1],['Calibrar sensor',0]]},
+ {id:1041,ty:'prev',st:'done',mq:'MQ-003',t:'Mantenimiento 9.000 h',tec:'Luis M.',pr:'Normal',fin:'02/12/2026',hrs:4,est:4,pz:[['P-0230',1],['P-0145',4]],chk:[['Engrase',1],['Revisión cadenas',1],['Prueba',1]]},
+ {id:1042,ty:'ins',st:'done',mq:'MQ-005',t:'Revisión semestral elevador',tec:'Raúl P.',pr:'Normal',fin:'01/12/2026',hrs:1.5,est:2,pz:[],chk:[['Revisión',1],['Certificado',1]]}
+];
+const P=[
+ {id:'P-0101',d:'Filtro aceite motor Toyota 1DZ',ub:'A-01-2',st:6,min:4,pv:'Recambios Toyota MH',c:9.8,v:16.5},
+ {id:'P-0102',d:'Filtro aire Toyota 8F',ub:'A-01-3',st:2,min:3,pv:'Recambios Toyota MH',c:24.1,v:38},
+ {id:'P-0112',d:'Kit juntas cilindro elevación Linde',ub:'B-03-1',st:1,min:2,pv:'Linde Service Parts',c:62,v:98},
+ {id:'P-0145',d:'Aceite hidráulico HLP 46 (L)',ub:'C-00-1',st:140,min:60,pv:'Lubricantes Centro',c:2.9,v:5.2},
+ {id:'P-0201',d:'Batería tracción 24V 240Ah',ub:'D-02-1',st:0,min:1,pv:'Baterías Iberia',c:1490,v:2150},
+ {id:'P-0230',d:'Rueda carga Vulkollan 85x100',ub:'B-05-4',st:9,min:6,pv:'Ruedas Técnicas',c:31,v:52},
+ {id:'P-0318',d:'Grupo bomba-motor 24V Genie',ub:'—',st:0,min:1,pv:'Genie Parts EU',c:845,v:1210},
+ {id:'P-0322',d:'Sensor de inclinación JLG',ub:'E-01-2',st:1,min:1,pv:'JLG Parts EU',c:188,v:289},
+ {id:'P-0410',d:'Cadena de elevación LH1044',ub:'B-06-1',st:3,min:2,pv:'Cadenas del Norte',c:74,v:118},
+ {id:'P-0455',d:'Contactor 24V 200A',ub:'E-02-1',st:4,min:2,pv:'Eléctrica Industrial',c:56,v:92}
+];
+const PX={
+ 'P-0101':{fm:'15601-78202-71',fam:'Filtros',ean:'4011558011402',eq:[['Mann-Filter','W 940/25',7.9],['Fleetguard','LF3349',8.4]],comp:['Toyota 8FD25']},
+ 'P-0102':{fm:'17741-23600-71',fam:'Filtros',eq:[['Donaldson','P822686',19.5]],comp:['Toyota 8FD25']},
+ 'P-0112':{fm:'0009638810',fam:'Hidráulica',eq:[['Hallite','KIT-L386',54]],comp:['Linde E20 PH']},
+ 'P-0145':{fm:'HLP46-208',fam:'Lubricantes',eq:[['Repsol','Telex E 46',3.1]],comp:['Todas']},
+ 'P-0201':{fm:'24V-5PzS-240',fam:'Baterías',eq:[['Hoppecke','5 PzS 240',1520]],comp:['Still EXU 16']},
+ 'P-0230':{fm:'VK-85100',fam:'Ruedas',eq:[['Blickle','ALTH 85x100',33]],comp:['Linde E20 PH','Jungheinrich ETV 214','Still EXU 16']},
+ 'P-0318':{fm:'1256646GT',fam:'Electrohidráulica',eq:[],comp:['Genie GS-1932']},
+ 'P-0322':{fm:'1001118400',fam:'Electrónica',eq:[],comp:['JLG 3246ES']},
+ 'P-0410':{fm:'LH1044',fam:'Mástil',eq:[['Rexnord','LH1044-BL',69]],comp:['Toyota 8FD25','Linde E20 PH']},
+ 'P-0455':{fm:'SW180B-24',fam:'Electrónica',eq:[['Albright','SW180B-1240',59]],comp:['Still EXU 16','Linde E20 PH']}
+};
+P.forEach(p=>Object.assign(p,{fm:'',fam:'',ean:'',eq:[],comp:[],img:[{n:'foto-principal.jpg',demo:1}]},PX[p.id]||{}));
+const CL=[
+ {id:'C-001',n:'Logística Henares S.L.',cif:'B85123456',dir:'Av. de la Industria 14, 28806 Alcalá de Henares',tel:'918 555 120',mail:'mantenimiento@logisticahenares.es',ct:'Marta Ruiz (jefa de almacén)',pago:'Transferencia 30 días',dto:5},
+ {id:'C-002',n:'Áridos del Jarama',cif:'B28654321',dir:'Ctra. M-506 km 12, 28330 San Martín de la Vega',tel:'916 555 340',mail:'taller@aridosjarama.es',ct:'Jesús Arranz',pago:'Recibo 60 días',dto:8},
+ {id:'C-003',n:'Frío Centro S.A.',cif:'A78111222',dir:'C/ Hielo 3, P.I. Las Arenas, 28320 Pinto',tel:'916 555 778',mail:'compras@friocentro.es',ct:'Elena Sanz',pago:'Transferencia 30 días',dto:3},
+ {id:'C-004',n:'Montajes Vallecas',cif:'B87333444',dir:'C/ Real de Arganda 120, 28031 Madrid',tel:'913 555 902',mail:'obra@montajesvallecas.es',ct:'Iván Cano',pago:'Contado',dto:0},
+ {id:'C-005',n:'Talleres Moreno',cif:'B28999000',dir:'C/ Mecánicos 7, 28914 Leganés',tel:'916 555 211',mail:'info@talleresmoreno.es',ct:'Paco Moreno',pago:'Transferencia 30 días',dto:0},
+ {id:'C-006',n:'Eventos Madrid Sur',cif:'B86555666',dir:'C/ Escenario 22, 28906 Getafe',tel:'916 555 640',mail:'logistica@eventosmsur.es',ct:'Lucía Prado',pago:'Contado',dto:0},
+ {id:'C-007',n:'Autos Getafe',cif:'B28777888',dir:'Av. Juan de la Cierva 40, 28902 Getafe',tel:'916 555 405',mail:'taller@autosgetafe.es',ct:'Óscar Vidal',pago:'Recibo 30 días',dto:2}
+].map(c=>({...c,img:[{n:'fachada.jpg',demo:1}]}));
+const PV=[...new Set(P.map(p=>p.pv))].map((n,i)=>({id:'PR-'+String(i+1).padStart(3,'0'),n,cif:'B'+(80000000+i*1371713),tel:'91 555 '+String(300+i*37).padStart(3,'0')+' 0'+i,mail:'pedidos@'+n.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'').slice(0,14)+'.es',plazo:[2,3,5,7,1,10,4,2][i%8],min:[0,150,300,0,100,500,0,200][i%8],pago:i%2?'Transferencia 60 días':'Transferencia 30 días',img:[{n:'logo.png',demo:1}]}));
+const TEC=['Raúl P.','Ana G.','Luis M.'];
+const SAL=[
+ {id:'SAL-0312',tec:'Luis M.',f:'04/12/2026',cli:'Eventos Madrid Sur',ot:1048,veh:'Furgoneta 4821-LKM',mot:'Diagnóstico alarma inclinación en nave',h:'08:10',ll:'08:45',reg:'',km:null,st:'En cliente'},
+ {id:'SAL-0313',tec:'Raúl P.',f:'04/12/2026',cli:'Talleres Moreno',ot:null,veh:'Furgoneta 9037-MBC',mot:'Aviso: elevador 2 columnas no baja',h:'11:30',ll:'',reg:'',km:null,st:'En ruta'},
+ {id:'SAL-0314',tec:'Ana G.',f:'04/12/2026',cli:'Frío Centro S.A.',ot:null,veh:'Furgoneta 4821-LKM',mot:'Entrega carretilla MQ-003 tras mantenimiento',h:'16:00',ll:'',reg:'',km:null,st:'Programada'},
+ {id:'SAL-0311',tec:'Ana G.',f:'04/12/2026',cli:'Logística Henares S.L.',ot:1047,veh:'Furgoneta 9037-MBC',mot:'Prueba de batería in situ',h:'07:45',ll:'08:30',reg:'10:20',km:64,st:'Regresado'}
+];
+const AG={'Raúl P.':['Talleres Moreno','—','Autos Getafe (revisión)','Montajes Vallecas','—'],'Ana G.':['Áridos del Jarama (12.000 h)','Áridos del Jarama','—','Logística Henares','Frío Centro'],'Luis M.':['—','Eventos Madrid Sur','—','—','Autos Getafe (UNE-EN 1493)']};
+const SST=['Programada','En ruta','En cliente','Regresado'];
+const SPC={'Programada':'s-new','En ruta':'s-wait','En cliente':'s-rep','Regresado':'s-done'};
+let ficha=null;
+const PED=[
+ {id:'PED-2026-118',pv:'Genie Parts EU',f:'01/12/2026',lin:[['P-0318',1]],st:'Enviado',ent:'08/12/2026',ot:1045},
+ {id:'PED-2026-117',pv:'Baterías Iberia',f:'30/11/2026',lin:[['P-0201',1]],st:'Confirmado',ent:'05/12/2026',ot:1047},
+ {id:'PED-2026-116',pv:'Lubricantes Centro',f:'25/11/2026',lin:[['P-0145',200]],st:'Recibido',ent:'28/11/2026',ot:null}
+];
+const OF=[
+ {id:'OF-2026-061',k:'Recambios',cli:'Logística Henares S.L.',ref:'OT #1047 · batería Still EXU 16',imp:2150+1.5*48,st:'Aceptada'},
+ {id:'OF-2026-062',k:'Máquina nueva',cli:'Áridos del Jarama',ref:'Carretilla diésel 3,0 t (sustituye MQ-002)',imp:31800,st:'Enviada'},
+ {id:'OF-2026-063',k:'Recambios',cli:'Montajes Vallecas',ref:'OT #1045 · grupo bomba Genie',imp:1210+4*48,st:'Borrador'}
+];
+const HR=48, IVA=.21;
+const eur=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const mq=id=>M.find(m=>m.id===id);
+const pz=id=>P.find(p=>p.id===id);
+const pill=s=>`<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`;
+const typ=t=>`<span class="type ${TY[t][1]}">${TY[t][0]}</span>`;
+const low=p=>p.st<p.min;
+const reserved=id=>OT.filter(o=>o.st!=='done').reduce((a,o)=>a+o.pz.filter(l=>l[0]===id).reduce((b,l)=>b+l[1],0),0);
+let view='inicio', selOT=null, otMode='lista', q='', fSt='', offer={k:'Recambios',cli:'Montajes Vallecas',lines:[['P-0318',1]],hrs:4,dto:0};
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const machPic=k=>k==='car'
+ ?'<svg viewBox="0 0 48 48"><rect x="6" y="18" width="20" height="16" rx="2" fill="#f2b705"/><rect x="10" y="10" width="12" height="9" fill="none" stroke="#59636e" stroke-width="2"/><rect x="28" y="6" width="3" height="30" fill="#59636e"/><rect x="31" y="32" width="12" height="3" fill="#59636e"/><circle cx="12" cy="37" r="5" fill="#1f2328"/><circle cx="24" cy="37" r="4" fill="#1f2328"/></svg>'
+ :k==='tij'
+ ?'<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="5" fill="#bc4c00"/><path d="M10 13l28 10M38 13L10 23M10 23l28 10M38 23L10 33" stroke="#59636e" stroke-width="2.5"/><rect x="6" y="33" width="36" height="6" rx="1" fill="#bc4c00"/><circle cx="12" cy="42" r="3" fill="#1f2328"/><circle cx="36" cy="42" r="3" fill="#1f2328"/></svg>'
+ :'<svg viewBox="0 0 48 48"><rect x="6" y="6" width="6" height="36" fill="#1a67a3"/><rect x="36" y="6" width="6" height="36" fill="#1a67a3"/><rect x="12" y="24" width="10" height="3" fill="#59636e"/><rect x="26" y="24" width="10" height="3" fill="#59636e"/><rect x="2" y="42" width="44" height="3" fill="#59636e"/></svg>';
+
+function nav(){
+ let g='',h='';
+ for(const [k,l,i,gr] of VIEWS){
+  if(gr!==g){h+=`<div class="grp">${gr}</div>`;g=gr}
+  const n=k==='ordenes'?OT.filter(o=>o.st!=='done').length:k==='piezas'?P.filter(low).length:'';
+  h+=`<a href="#${k}" class="${view===k?'on':''}">${svg(i)}<span>${l}</span>${n?`<span class="n">${n}</span>`:''}</a>`;
+ }
+ $('#nav').innerHTML=h;
+}
+function head(t,crumb,btns=''){return `<div class="crumb">${crumb}</div><div class="top"><h1>${t}</h1><span class="sp"></span>${btns}</div>`}
+
+function vInicio(){
+ const open=OT.filter(o=>o.st!=='done');
+ const lows=P.filter(low);
+ const valStock=P.reduce((a,p)=>a+p.st*p.c,0);
+ const by=Object.keys(ST).map(s=>[s,OT.filter(o=>o.st===s).length]);
+ const mx=Math.max(...by.map(b=>b[1]));
+ return head('Resumen del taller','Taller · Elevadores y carretillas')+
+ `<div class="kpis">
+  <div class="kpi"><b>${open.length}</b><span>OT abiertas · ${open.filter(o=>o.pr==='Urgente'||o.pr==='Alta').length} prioritarias</span></div>
+  <div class="kpi"><b>${M.filter(m=>m.est==='En taller').length}</b><span>Máquinas en taller de ${M.length}</span></div>
+  <div class="kpi"><b style="color:var(--bad)">${lows.length}</b><span>Piezas bajo stock mínimo</span></div>
+  <div class="kpi"><b>${eur(valStock).replace(/,\d+/,'')}</b><span>Valor del almacén a coste</span></div>
+  <div class="kpi"><b>${OF.filter(o=>o.st!=='Aceptada').length}</b><span>Ofertas pendientes de respuesta</span></div>
+ </div>
+ <div class="grid2">
+  <div class="box"><h2>OT por estado</h2><div class="in">${by.map(([s,n])=>`<div class="row"><span>${ST[s][0]}</span><div class="track"><i style="width:${n/mx*100}%"></i></div><span class="r" style="text-align:right">${n}</span></div>`).join('')}
+   <p class="note">Las OT en «Espera recambio» están enlazadas a su pedido: al recibir el pedido pasan solas a «En reparación».</p></div></div>
+  <div class="box"><h2>Acciones pendientes</h2><div class="in">
+   ${lows.map(p=>`<div style="padding:4px 0"><span class="lowtxt">Reponer</span> ${p.d} · stock ${p.st}/${p.min}</div>`).join('')}
+   ${M.filter(m=>m.rev<='20/12/2026'&&m.rev.endsWith('2026')).map(m=>`<div style="padding:4px 0"><span style="color:var(--warn);font-weight:600">Revisión</span> ${m.mod} (${m.cli}) · ${m.rev}</div>`).join('')}
+  </div></div>
+ </div>`;
+}
+function otRows(){
+ return OT.filter(o=>(!fSt||o.st===fSt)&&(!q||(o.t+' '+mq(o.mq).mod+' '+mq(o.mq).cli+' '+o.id).toLowerCase().includes(q)));
+}
+function vOrdenes(){
+ const rows=otRows();
+ const table=`<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Tipo</th><th>Asunto</th><th>Máquina</th><th>Cliente</th><th>Estado</th><th>Técnico</th><th>Prioridad</th><th class="r">Horas</th><th>Fecha fin</th></tr></thead><tbody>
+ ${rows.map(o=>{const m=mq(o.mq);return `<tr data-ot="${o.id}" tabindex="0" class="${selOT===o.id?'sel':''}"><td class="id">#${o.id}</td><td>${typ(o.ty)}</td><td>${o.t}</td><td>${m.mod}</td><td>${m.cli}</td><td>${pill(o.st)}</td><td>${o.tec}</td><td>${o.pr}</td><td class="r">${o.hrs} / ${o.est}</td><td>${o.fin}</td></tr>`}).join('')||'<tr><td colspan="10">Ninguna OT coincide con el filtro.</td></tr>'}
+ </tbody></table></div>`;
+ return head('Órdenes de trabajo','Taller · Paquetes de trabajo de tipo OT','<button class="btn go" data-act="newot">+ Orden de trabajo</button>')+
+ `<div class="bar"><input id="q" placeholder="Filtrar por texto" value="${q}" aria-label="Filtrar"><select id="fst" aria-label="Estado"><option value="">Todos los estados</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${fSt===k?'selected':''}>${v[0]}</option>`).join('')}</select><span class="seg"><button class="on">Lista</button><button data-go="tablero">Tablero</button></span></div>
+ <div class="split ${selOT?'open':''}">${table}${selOT?detail(OT.find(o=>o.id===selOT)):''}</div>`;
+}
+function detail(o){
+ const m=mq(o.mq);
+ const parts=o.pz.map(([id,n])=>{const p=pz(id);const ok=p.st>=n;return `<tr><td>${p.d}<div class="m" style="color:var(--mut);font-size:12px">${id} · ${p.ub}</div></td><td class="r">${n}</td><td class="r ${ok?'':'lowtxt'}">${p.st}</td><td class="r">${eur(p.v*n)}</td></tr>`}).join('');
+ const tp=o.pz.reduce((a,[id,n])=>a+pz(id).v*n,0);
+ return `<aside class="det" aria-label="Detalle de la OT"><button class="x" data-act="close" aria-label="Cerrar">×</button>
+ ${typ(o.ty)} <span class="id">#${o.id}</span><h2>${o.t}</h2>${pill(o.st)}
+ <h3>Máquina</h3><div class="mi">${machPic(m.k)}<dl><dt>Modelo</dt><dd>${m.mod}</dd><dt>Nº de serie</dt><dd>${m.sn}</dd><dt>Horómetro</dt><dd>${m.h?m.h.toLocaleString('es-ES')+' h':'—'}</dd><dt>Cliente</dt><dd>${m.cli}</dd></dl></div>
+ <h3>Reparación</h3><dl><dt>Técnico</dt><dd>${o.tec}</dd><dt>Prioridad</dt><dd>${o.pr}</dd><dt>Horas</dt><dd>${o.hrs} h de ${o.est} h estimadas</dd><dt>Fecha fin</dt><dd>${o.fin}</dd></dl>
+ <h3>Tareas</h3><div class="chk">${o.chk.map((c,i)=>`<label><input type="checkbox" data-chk="${i}" ${c[1]?'checked':''}> ${c[0]}</label>`).join('')}</div>
+ <h3>Piezas consumidas</h3>${o.pz.length?`<div class="scroll"><table><thead><tr><th>Pieza</th><th class="r">Uds.</th><th class="r">Stock</th><th class="r">PVP</th></tr></thead><tbody>${parts}</tbody></table></div>`:'<p class="note" style="margin:0">Sin piezas asignadas.</p>'}
+ <h3>Coste para el cliente</h3><div class="tot"><div><span>Piezas</span><span>${eur(tp)}</span></div><div><span>Mano de obra (${o.est} h × ${eur(HR)})</span><span>${eur(o.est*HR)}</span></div><div class="big"><span>Total con IVA</span><span>${eur((tp+o.est*HR)*(1+IVA))}</span></div></div>
+ <h3>Salidas al cliente</h3>${SAL.filter(x=>x.ot===o.id).map(x=>`<div>${x.id} · ${x.f} · ${x.tec} · ${x.h}${x.km?' · '+x.km+' km':''} <span class="pill ${SPC[x.st]}">${x.st}</span></div>`).join('')||'<p class="note" style="margin:0">Reparación en taller, sin salidas.</p>'}
+ <div class="bar" style="margin-top:12px"><button class="btn" data-act="adv">Avanzar estado</button><button class="btn" data-go="salidas">Programar salida</button><button class="btn" data-act="toofer">Generar oferta</button></div>
+ </aside>`;
+}
+function vTablero(){
+ return head('Tablero de reparaciones','Taller · Tablero por estado','<span class="seg"><button data-go="ordenes">Lista</button><button class="on">Tablero</button></span>')+
+ `<div class="board">${Object.entries(ST).map(([k,v])=>{const c=OT.filter(o=>o.st===k);return `<div class="col"><h3><span class="${v[1]}">${v[0]}</span><span>${c.length}</span></h3>${c.map(o=>{const m=mq(o.mq);return `<div class="card" data-ot="${o.id}" tabindex="0">${typ(o.ty)} <span class="id">#${o.id}</span><div>${o.t}</div><div class="m">${m.mod} · ${m.cli}</div><div class="m">${o.tec} · ${o.fin}</div></div>`}).join('')}</div>`}).join('')}</div>
+ <p class="note">Pulsa una tarjeta para abrir la OT. En la extensión real las tarjetas se arrastran entre columnas.</p>`;
+}
+function vMaquinas(){
+ return head('Máquinas','Taller · Parque de máquinas de clientes','<button class="btn">Importar inventario (CSV)</button><button class="btn go">+ Máquina</button>')+
+ `<div class="scroll"><table class="stack"><thead><tr><th>Código</th><th>Tipo</th><th>Modelo</th><th>Nº serie</th><th>Cliente</th><th class="r">Horómetro</th><th>Próx. revisión</th><th>Estado</th><th class="r">OT</th></tr></thead><tbody>
+ ${M.map(m=>`<tr><td class="id">${m.id}</td><td>${m.tipo}</td><td>${m.mod}</td><td>${m.sn}</td><td>${m.cli}</td><td class="r">${m.h?m.h.toLocaleString('es-ES')+' h':'—'}</td><td>${m.rev}</td><td><span class="pill ${m.est==='Operativa'?'s-done':m.est==='Avería'?'s-bad':'s-rep'}">${m.est}</span></td><td class="r">${OT.filter(o=>o.mq===m.id).length}</td></tr>`).join('')}
+ </tbody></table></div><p class="note">Máquinas de ejemplo. Aquí se cargará tu inventario real de elevadores y carretillas.</p>`;
+}
+function vPiezas(){
+ return head('Inventario de piezas','Recambios · Almacén','<button class="btn" data-act="reorder">Pedir todo lo bajo mínimo</button><button class="btn go">+ Pieza</button>')+
+ `<div class="scroll"><table class="stack"><thead><tr><th>Ref.</th><th>Descripción</th><th>Ubicación</th><th class="r">Stock</th><th class="r">Reservado OT</th><th class="r">Mínimo</th><th>Proveedor</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody>
+ ${P.map(p=>`<tr data-f="art:${p.id}" data-goart="1"><td class="id">${p.id}</td><td>${p.d}</td><td>${p.ub}</td><td class="r ${low(p)?'lowtxt':''}">${p.st}</td><td class="r">${reserved(p.id)}</td><td class="r">${p.min}</td><td>${p.pv}</td><td class="r">${eur(p.c)}</td><td class="r">${eur(p.v)}</td><td>${low(p)?`<button class="btn" data-pedir="${p.id}">Pedir</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function vPedidos(){
+ return head('Pedidos a proveedor','Recambios · Compras','<button class="btn go" data-act="reorder">+ Pedido</button>')+
+ `<div class="scroll"><table class="stack"><thead><tr><th>Pedido</th><th>Proveedor</th><th>Líneas</th><th>Fecha</th><th>Entrega prevista</th><th>OT vinculada</th><th class="r">Importe</th><th>Estado</th><th></th></tr></thead><tbody>
+ ${PED.map((d,i)=>`<tr><td class="id">${d.id}</td><td>${d.pv}</td><td>${d.lin.map(([id,n])=>`${n} × ${pz(id).d}`).join('<br>')}</td><td>${d.f}</td><td>${d.ent}</td><td>${d.ot?'<span class="id">#'+d.ot+'</span>':'Stock'}</td><td class="r">${eur(d.lin.reduce((a,[id,n])=>a+pz(id).c*n,0))}</td><td><span class="pill ${d.st==='Recibido'?'s-done':d.st==='Borrador'?'s-new':'s-wait'}">${d.st}</span></td><td>${d.st!=='Recibido'?`<button class="btn" data-recv="${i}">Recibir</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div><p class="note">Al recibir un pedido se suma al stock y, si tiene OT vinculada, la OT pasa de «Espera recambio» a «En reparación».</p>`;
+}
+function vOfertas(){
+ const sub=offer.lines.reduce((a,[id,n])=>a+pz(id).v*n,0)+(offer.k==='Máquina nueva'?offer.maq:0)+offer.hrs*HR;
+ const base=sub*(1-offer.dto/100);
+ return head('Ofertas','Comercial · Recambios y máquina nueva')+
+ `<div class="scroll" style="margin-bottom:18px"><table class="stack"><thead><tr><th>Oferta</th><th>Clase</th><th>Cliente</th><th>Referencia</th><th class="r">Base imponible</th><th>Estado</th></tr></thead><tbody>
+ ${OF.map(o=>`<tr><td class="id">${o.id}</td><td>${o.k}</td><td>${o.cli}</td><td>${o.ref}</td><td class="r">${eur(o.imp)}</td><td><span class="pill ${o.st==='Aceptada'?'s-done':o.st==='Enviada'?'s-wait':'s-new'}">${o.st}</span></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="ofl"><div class="box"><h2>Nueva oferta · OF-2026-0${64}</h2><div class="in">
+  <div class="bar"><div class="fld"><label for="ok">Clase</label><select id="ok"><option ${offer.k==='Recambios'?'selected':''}>Recambios</option><option ${offer.k==='Máquina nueva'?'selected':''}>Máquina nueva</option></select></div>
+  <div class="fld" style="flex:1"><label for="oc">Cliente</label><select id="oc">${[...new Set(M.map(m=>m.cli))].map(c=>`<option ${c===offer.cli?'selected':''}>${c}</option>`).join('')}</select></div></div>
+  ${offer.k==='Máquina nueva'?`<div class="bar"><div class="fld" style="flex:1"><label for="om">Máquina ofertada</label><input id="om" value="${offer.mdesc}"></div><div class="fld"><label for="omp">Precio</label><input id="omp" type="number" step="100" value="${offer.maq}" style="width:120px"></div></div>`:''}
+  <div class="scroll"><table><thead><tr><th>Recambio</th><th class="r">Uds.</th><th class="r">PVP</th><th class="r">Importe</th><th></th></tr></thead><tbody>
+  ${offer.lines.map(([id,n],i)=>`<tr><td>${pz(id).d}</td><td class="r"><input class="qty" type="number" min="1" value="${n}" data-qty="${i}" aria-label="Unidades"></td><td class="r">${eur(pz(id).v)}</td><td class="r">${eur(pz(id).v*n)}</td><td><button class="btn" data-del="${i}" aria-label="Quitar línea">×</button></td></tr>`).join('')||'<tr><td colspan="5">Sin recambios.</td></tr>'}
+  </tbody></table></div>
+  <div class="bar" style="margin-top:10px"><select id="oadd" aria-label="Añadir recambio"><option value="">Añadir recambio…</option>${P.map(p=>`<option value="${p.id}">${p.id} · ${p.d}</option>`).join('')}</select>
+  <div class="fld" style="margin:0"><label for="oh">Horas de taller</label><input id="oh" type="number" min="0" step=".5" value="${offer.hrs}" style="width:90px"></div>
+  <div class="fld" style="margin:0"><label for="od">Descuento %</label><input id="od" type="number" min="0" max="50" value="${offer.dto}" style="width:90px"></div></div>
+ </div></div>
+ <div class="box"><h2>Total</h2><div class="in tot">
+  ${offer.k==='Máquina nueva'?`<div><span>Máquina</span><span>${eur(offer.maq)}</span></div>`:''}
+  <div><span>Recambios</span><span>${eur(offer.lines.reduce((a,[id,n])=>a+pz(id).v*n,0))}</span></div>
+  <div><span>Mano de obra (${offer.hrs} h × ${eur(HR)})</span><span>${eur(offer.hrs*HR)}</span></div>
+  ${offer.dto?`<div><span>Descuento ${offer.dto}%</span><span>−${eur(sub-base)}</span></div>`:''}
+  <div><span>Base imponible</span><span>${eur(base)}</span></div>
+  <div><span>IVA 21%</span><span>${eur(base*IVA)}</span></div>
+  <div class="big"><span>Total</span><span>${eur(base*(1+IVA))}</span></div>
+  <div class="bar" style="margin-top:12px"><button class="btn">Vista previa PDF</button><button class="btn go" data-act="saveof">Guardar oferta</button></div>
+  <p class="note">Al aceptarla, una oferta de recambios reserva el stock y crea la OT; una de máquina nueva da de alta la máquina en el parque.</p>
+ </div></div></div>`;
+}
+function vHoras(){
+ const t=[...new Set(OT.map(o=>o.tec).filter(x=>x!=='—'))];
+ return head('Partes de horas','Comercial · Tiempo imputado a OT (módulo de tiempo de OpenProject)')+
+ `<div class="scroll"><table class="stack"><thead><tr><th>Técnico</th><th class="r">OT activas</th><th class="r">Horas imputadas</th><th class="r">Horas estimadas</th><th class="r">Facturable</th></tr></thead><tbody>
+ ${t.map(x=>{const o=OT.filter(z=>z.tec===x);const h=o.reduce((a,z)=>a+z.hrs,0);return `<tr><td>${x}</td><td class="r">${o.filter(z=>z.st!=='done').length}</td><td class="r">${h} h</td><td class="r">${o.reduce((a,z)=>a+z.est,0)} h</td><td class="r">${eur(h*HR)}</td></tr>`}).join('')}
+ </tbody></table></div>`;
+}
+const partPic=p=>`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="${['#ddf4ff','#fff1c2','#ffe0d6','#dafbe1','#f1e5ff'][p.id.charCodeAt(4)%5]}"/><circle cx="40" cy="36" r="18" fill="none" stroke="#59636e" stroke-width="5"/><circle cx="40" cy="36" r="6" fill="#59636e"/><text x="40" y="72" font-size="11" text-anchor="middle" fill="#1f2328" font-family="sans-serif">${p.fam||'Pieza'}</text></svg>`;
+const bldPic=()=>'<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#ddf4ff"/><rect x="10" y="30" width="60" height="40" fill="#1a67a3"/><path d="M10 30l30-16 30 16z" fill="#10324f"/><rect x="34" y="48" width="12" height="22" fill="#ffe28a"/></svg>';
+const imgPic=(kind,o,im)=>im.src?`<img src="${im.src}" alt="${esc(im.n)}">`:kind==='art'?partPic(o):kind==='maq'?machPic(o.k):bldPic();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=(kind,id)=>kind==='art'?pz(id):kind==='cli'?CL.find(c=>c.id===id):kind==='pro'?PV.find(c=>c.id===id):mq(id);
+function gallery(kind,o){
+ return `<div class="gal">${o.img.map((im,i)=>`<figure class="${i===0?'main':''}"><div class="ph">${imgPic(kind,o,im)}</div><figcaption title="${esc(im.n)}">${i===0?'Principal · ':''}${esc(im.n)}${im.demo?' (ejemplo)':''}</figcaption><div class="ia">${i?`<button data-imain="${i}">Principal</button>`:''}<button data-idel="${i}">Quitar</button></div></figure>`).join('')}
+ <label class="up">+ Añadir imágenes<br>(JPG, PNG)<input type="file" accept="image/*" multiple data-up="1"></label></div>`;
+}
+let ftab='datos';
+function fichaPanel(){
+ const {kind,id}=ficha;const o=src(kind,id);
+ const tabs={art:[['datos','Datos'],['refs','Referencias'],['img','Imágenes'],['mov','Stock']],cli:[['datos','Datos'],['maq','Máquinas'],['hist','Historial'],['img','Imágenes y documentos']],pro:[['datos','Datos'],['arts','Artículos'],['peds','Pedidos'],['img','Imágenes']]}[kind];
+ if(!tabs.some(t=>t[0]===ftab))ftab='datos';
+ let body='';
+ if(kind==='art'){
+  if(ftab==='datos')body=`<dl><dt>Ref. interna</dt><dd>${o.id}</dd><dt>Ref. fabricante</dt><dd>${o.fm||'—'}</dd><dt>EAN</dt><dd>${o.ean||'—'}</dd><dt>Familia</dt><dd>${o.fam}</dd><dt>Ubicación</dt><dd>${o.ub}</dd><dt>Proveedor habitual</dt><dd>${o.pv}</dd><dt>Coste</dt><dd>${eur(o.c)}</dd><dt>PVP</dt><dd>${eur(o.v)}</dd><dt>Margen</dt><dd>${Math.round((o.v-o.c)/o.v*100)} %</dd><dt>Compatible con</dt><dd>${o.comp.join(', ')||'—'}</dd></dl>`;
+  if(ftab==='refs')body=`<p class="note" style="margin:0 0 6px">Referencias equivalentes: se ofrecen al pedir si la habitual no está disponible.</p><div class="scroll"><table><thead><tr><th>Marca</th><th>Referencia</th><th class="r">Coste</th></tr></thead><tbody><tr><td>${o.pv} (habitual)</td><td>${o.fm||'—'}</td><td class="r">${eur(o.c)}</td></tr>${o.eq.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td class="r ${e[2]<o.c?'':'' }">${eur(e[2])}</td></tr>`).join('')}</tbody></table></div><div class="bar" style="margin-top:8px"><button class="btn" data-act="addref">+ Referencia equivalente</button></div>`;
+  if(ftab==='mov')body=`<dl><dt>Stock</dt><dd class="${low(o)?'lowtxt':''}">${o.st} uds.</dd><dt>Reservado en OT</dt><dd>${reserved(o.id)} uds.</dd><dt>Mínimo</dt><dd>${o.min}</dd><dt>Pedido abierto</dt><dd>${PED.filter(d=>d.st!=='Recibido'&&d.lin.some(l=>l[0]===o.id)).map(d=>d.id).join(', ')||'—'}</dd></dl>`;
+ }
+ if(kind==='cli'){
+  const ms=M.filter(m=>m.cli===o.n);
+  if(ftab==='datos')body=`<dl><dt>Código</dt><dd>${o.id}</dd><dt>CIF</dt><dd>${o.cif}</dd><dt>Dirección</dt><dd>${o.dir}</dd><dt>Teléfono</dt><dd>${o.tel}</dd><dt>Correo</dt><dd>${o.mail}</dd><dt>Contacto</dt><dd>${o.ct}</dd><dt>Forma de pago</dt><dd>${o.pago}</dd><dt>Descuento</dt><dd>${o.dto} % en recambios</dd></dl>`;
+  if(ftab==='maq')body=ms.map(m=>`<div class="mi" style="padding:4px 0">${machPic(m.k)}<div><b>${m.mod}</b><div class="note" style="margin:0">${m.tipo} · ${m.sn} · revisión ${m.rev}</div></div></div>`).join('')||'<p class="note">Sin máquinas.</p>';
+  if(ftab==='hist'){const ots=OT.filter(x=>ms.some(m=>m.id===x.mq));body=`<h3>OT</h3>${ots.map(x=>`<div class="card" data-ot="${x.id}"><span class="id">#${x.id}</span> ${x.t} ${pill(x.st)}</div>`).join('')||'—'}<h3>Ofertas</h3>${OF.filter(x=>x.cli===o.n).map(x=>`<div>${x.id} · ${x.ref} · ${eur(x.imp)} · ${x.st}</div>`).join('')||'—'}<h3>Salidas</h3>${SAL.filter(x=>x.cli===o.n).map(x=>`<div>${x.id} · ${x.f} · ${x.tec} · ${x.st}</div>`).join('')||'—'}`}
+ }
+ if(kind==='pro'){
+  if(ftab==='datos')body=`<dl><dt>Código</dt><dd>${o.id}</dd><dt>CIF</dt><dd>${o.cif}</dd><dt>Teléfono</dt><dd>${o.tel}</dd><dt>Correo pedidos</dt><dd>${o.mail}</dd><dt>Plazo de entrega</dt><dd>${o.plazo} días</dd><dt>Pedido mínimo</dt><dd>${o.min?eur(o.min):'Sin mínimo'}</dd><dt>Forma de pago</dt><dd>${o.pago}</dd></dl>`;
+  if(ftab==='arts')body=P.filter(p=>p.pv===o.n).map(p=>`<div style="padding:3px 0">${p.id} · ${p.d} · ${eur(p.c)}</div>`).join('');
+  if(ftab==='peds')body=PED.filter(d=>d.pv===o.n).map(d=>`<div style="padding:3px 0">${d.id} · ${d.f} · ${d.st}</div>`).join('')||'<p class="note">Sin pedidos.</p>';
+ }
+ if(ftab==='img')body=gallery(kind,o)+'<p class="note">Las imágenes se guardan como adjuntos de OpenProject. En este mockup solo viven en tu navegador.</p>';
+ const title=kind==='art'?o.d:o.n;
+ return `<aside class="det" aria-label="Ficha"><button class="x" data-act="fclose" aria-label="Cerrar">×</button>
+ <div class="mi">${o.img[0]?`<div style="width:56px;height:56px;border-radius:6px;overflow:hidden;flex:none">${imgPic(kind,o,o.img[0])}</div>`:''}<div><span class="id">${o.id}</span><h2 style="margin:2px 0 0">${esc(title)}</h2></div></div>
+ <div class="tabs">${tabs.map(([k,l])=>`<button data-ftab="${k}" class="${ftab===k?'on':''}">${l}</button>`).join('')}</div>${body}
+ <div class="bar" style="margin-top:12px"><button class="btn" data-act="fedit">Editar ficha</button></div></aside>`;
+}
+function master(t,crumb,btn,cols,rows,kind){
+ return head(t,crumb,`<button class="btn">Importar CSV</button><button class="btn go" data-act="fnew">${btn}</button>`)+
+ `<div class="bar"><input id="mq" placeholder="Buscar" value="${esc(mq_)}" aria-label="Buscar"></div>
+ <div class="split ${ficha&&ficha.kind===kind?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>${ficha&&ficha.kind===kind?fichaPanel():''}</div>`;
+}
+let mq_='';
+const mf=t=>!mq_||t.toLowerCase().includes(mq_);
+const th=(kind,o)=>`<td style="width:44px"><div style="width:34px;height:34px;border-radius:4px;overflow:hidden">${imgPic(kind,o,o.img[0]||{})}</div></td>`;
+function vArticulos(){
+ return master('Artículos y referencias','Maestros · Ficha de artículo','+ Artículo',['Ref.','Descripción','Ref. fabricante','Familia','Equivalentes','Proveedor','PVP'],
+ P.filter(p=>mf(p.id+p.d+p.fm+p.fam+p.eq.map(e=>e[1]).join(' '))).map(p=>`<tr data-f="art:${p.id}" tabindex="0" class="${ficha&&ficha.id===p.id?'sel':''}">${th('art',p)}<td class="id">${p.id}</td><td>${p.d}</td><td>${p.fm}</td><td>${p.fam}</td><td class="r">${p.eq.length}</td><td>${p.pv}</td><td class="r">${eur(p.v)}</td></tr>`).join(''),'art');
+}
+function vClientes(){
+ return master('Clientes','Maestros · Ficha de cliente','+ Cliente',['Código','Nombre','CIF','Contacto','Teléfono','Máquinas','OT abiertas'],
+ CL.filter(c=>mf(c.id+c.n+c.cif+c.ct)).map(c=>{const ms=M.filter(m=>m.cli===c.n);return `<tr data-f="cli:${c.id}" tabindex="0" class="${ficha&&ficha.id===c.id?'sel':''}">${th('cli',c)}<td class="id">${c.id}</td><td>${c.n}</td><td>${c.cif}</td><td>${c.ct}</td><td style="white-space:nowrap">${c.tel}</td><td class="r">${ms.length}</td><td class="r">${OT.filter(o=>o.st!=='done'&&ms.some(m=>m.id===o.mq)).length}</td></tr>`}).join(''),'cli');
+}
+function vProveedores(){
+ return master('Proveedores','Maestros · Ficha de proveedor','+ Proveedor',['Código','Nombre','CIF','Teléfono','Plazo','Artículos','Pedidos abiertos'],
+ PV.filter(c=>mf(c.id+c.n+c.cif)).map(c=>`<tr data-f="pro:${c.id}" tabindex="0" class="${ficha&&ficha.id===c.id?'sel':''}">${th('pro',c)}<td class="id">${c.id}</td><td>${c.n}</td><td>${c.cif}</td><td style="white-space:nowrap">${c.tel}</td><td class="r">${c.plazo} d</td><td class="r">${P.filter(p=>p.pv===c.n).length}</td><td class="r">${PED.filter(d=>d.pv===c.n&&d.st!=='Recibido').length}</td></tr>`).join(''),'pro');
+}
+function vSalidas(){
+ const hoy=SAL.filter(x=>x.f==='04/12/2026');
+ const fuera=hoy.filter(x=>x.st==='En ruta'||x.st==='En cliente');
+ const next={'Programada':'Registrar salida','En ruta':'Llegada a cliente','En cliente':'Registrar regreso'};
+ const days=['Lun 07','Mar 08','Mié 09','Jue 10','Vie 11'];
+ return head('Salidas de mecánicos','Taller · Asistencias fuera del taller')+
+ `<div class="kpis"><div class="kpi"><b>${fuera.length}</b><span>Mecánicos fuera ahora: ${fuera.map(x=>x.tec).join(', ')||'ninguno'}</span></div>
+ <div class="kpi"><b>${TEC.length-fuera.length}</b><span>Disponibles en taller</span></div>
+ <div class="kpi"><b>${hoy.length}</b><span>Salidas hoy</span></div>
+ <div class="kpi"><b>${hoy.reduce((a,x)=>a+(x.km||0),0)} km</b><span>Recorridos hoy (cerradas)</span></div></div>
+ <div class="ofl"><div>
+ <div class="scroll"><table class="stack wide"><thead><tr><th>Salida</th><th>Mecánico</th><th>Cliente</th><th>Motivo</th><th>OT</th><th>Vehículo</th><th>Salida</th><th>Llegada</th><th>Regreso</th><th class="r">Km</th><th>Estado</th><th></th></tr></thead><tbody>
+ ${hoy.map(x=>{const i=SAL.indexOf(x);return `<tr><td class="id">${x.id}</td><td>${x.tec}</td><td>${x.cli}</td><td>${x.mot}</td><td>${x.ot?`<span class="id" data-ot="${x.ot}" style="cursor:pointer">#${x.ot}</span>`:'—'}</td><td>${x.veh}</td><td>${x.h}</td><td>${x.ll||'—'}</td><td>${x.reg||'—'}</td><td class="r">${x.st==='Regresado'?x.km:x.st==='En cliente'?`<input class="km" type="number" min="0" placeholder="km" data-km="${i}" aria-label="Kilómetros" value="${x.km??''}">`:'—'}</td><td><span class="pill ${SPC[x.st]}">${x.st}</span></td><td>${next[x.st]?`<button class="btn" data-sal="${i}">${next[x.st]}</button>`:''}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <h2 style="font-size:15px;margin:18px 0 8px">Agenda de la semana que viene</h2>
+ <div class="scroll"><div class="ag"><div class="h"></div>${days.map(d=>`<div class="h">${d}</div>`).join('')}${TEC.map(t=>`<div class="h">${t}</div>${AG[t].map(v=>`<div class="${v!=='—'?'on':''}">${v}</div>`).join('')}`).join('')}</div></div></div>
+ <div class="box" style="align-self:start"><h2>Programar salida</h2><div class="in">
+  <div class="fld"><label for="st">Mecánico</label><select id="st">${TEC.map(t=>`<option>${t}</option>`).join('')}</select></div>
+  <div class="fld"><label for="sc">Cliente</label><select id="sc">${CL.map(c=>`<option>${c.n}</option>`).join('')}</select></div>
+  <div class="fld"><label for="so">OT vinculada</label><select id="so"><option value="">Sin OT (se crea al volver)</option>${OT.filter(o=>o.st!=='done').map(o=>`<option value="${o.id}">#${o.id} · ${o.t}</option>`).join('')}</select></div>
+  <div class="fld"><label for="sm">Motivo</label><input id="sm" value="Avería en instalación del cliente"></div>
+  <div class="bar"><div class="fld" style="margin:0"><label for="sh">Hora</label><input id="sh" type="time" value="17:00"></div><div class="fld" style="margin:0;flex:1"><label for="sv">Vehículo</label><select id="sv"><option>Furgoneta 4821-LKM</option><option>Furgoneta 9037-MBC</option></select></div></div>
+  <button class="btn go" data-act="newsal" style="width:100%">Programar salida</button>
+  <p class="note">Al registrar el regreso, las horas de desplazamiento y los km se imputan a la OT como gasto facturable.</p>
+ </div></div></div>`;
+}
+const R={salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
+offer.maq=0;offer.mdesc='Carretilla diésel 3,0 t, mástil triple 4,7 m';
+function render(){nav();$('#main').innerHTML=R[view]();}
+function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;view=nv;render();$('#main').scrollTop=0}
+function nextOf(){return 'OF-2026-0'+(61+OF.length)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
+ if(t.dataset.pedir!=null||t.dataset.recv!=null){}else if(t.dataset.f){const [k,id]=t.dataset.f.split(':');ficha={kind:k,id};ftab='datos';if(t.dataset.goart){location.hash='articulos'}else render();return}
+ if(t.dataset.ftab){ftab=t.dataset.ftab;render();return}
+ if(t.dataset.imain){const o=src(ficha.kind,ficha.id);const [im]=o.img.splice(+t.dataset.imain,1);o.img.unshift(im);render();return}
+ if(t.dataset.idel){const o=src(ficha.kind,ficha.id);o.img.splice(+t.dataset.idel,1);render();return}
+ if(t.dataset.sal){const x=SAL[+t.dataset.sal];const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(x.st==='Programada'){x.st='En ruta';x.h=hm}else if(x.st==='En ruta'){x.st='En cliente';x.ll=hm}else if(x.st==='En cliente'){if(!x.km){toast('Indica los km antes de cerrar la salida');return}x.st='Regresado';x.reg=hm}
+  toast(`${x.id}: ${x.st} a las ${hm}`);render();return}
+ if(t.dataset.go){location.hash=t.dataset.go;return}
+ if(t.dataset.ot){selOT=+t.dataset.ot;if(view!=='ordenes'){location.hash='ordenes'}else render();return}
+ if(t.dataset.pedir){const p=pz(t.dataset.pedir);PED.unshift({id:'PED-2026-'+(119+PED.length-3),pv:p.pv,f:'04/12/2026',lin:[[p.id,p.min*2-p.st]],st:'Borrador',ent:'—',ot:null});toast(`Pedido en borrador a ${p.pv}`);location.hash='pedidos';return}
+ if(t.dataset.recv){const d=PED[+t.dataset.recv];d.st='Recibido';d.lin.forEach(([id,n])=>pz(id).st+=n);if(d.ot){const o=OT.find(x=>x.id===d.ot);if(o&&o.st==='wait'){o.st='rep';toast(`Stock actualizado · OT #${o.id} pasa a «En reparación»`)}}else toast('Stock actualizado');render();return}
+ if(t.dataset.del){offer.lines.splice(+t.dataset.del,1);render();return}
+ const a=t.dataset.act;
+ if(a==='close'){selOT=null;render()}
+ if(a==='adv'){const o=OT.find(x=>x.id===selOT);const k=Object.keys(ST);const i=k.indexOf(o.st);if(i<k.length-1){o.st=k[i+1];if(o.st==='done')o.pz.forEach(([id,n])=>pz(id).st=Math.max(0,pz(id).st-n));toast(`OT #${o.id}: ${ST[o.st][0]}`)}render()}
+ if(a==='toofer'){const o=OT.find(x=>x.id===selOT);offer={k:'Recambios',cli:mq(o.mq).cli,lines:o.pz.map(l=>[...l]),hrs:o.est,dto:0,maq:0,mdesc:offer.mdesc};location.hash='ofertas'}
+ if(a==='saveof'){const sub=offer.lines.reduce((s,[id,n])=>s+pz(id).v*n,0)+(offer.k==='Máquina nueva'?offer.maq:0)+offer.hrs*HR;OF.push({id:nextOf(),k:offer.k,cli:offer.cli,ref:offer.k==='Máquina nueva'?offer.mdesc:'Recambios y mano de obra',imp:sub*(1-offer.dto/100),st:'Borrador'});toast('Oferta guardada como borrador');render()}
+ if(a==='reorder'){let n=0;P.filter(low).forEach(p=>{if(!PED.some(d=>d.st!=='Recibido'&&d.lin.some(l=>l[0]===p.id))){PED.unshift({id:'PED-2026-'+(119+n),pv:p.pv,f:'04/12/2026',lin:[[p.id,p.min*2-p.st]],st:'Borrador',ent:'—',ot:null});n++}});toast(n?`${n} pedidos en borrador`:'Todo lo bajo mínimo ya está pedido');location.hash='pedidos';render()}
+ if(a==='fclose'){ficha=null;render()}
+ if(a==='fedit')toast('Se abriría el formulario de edición de la ficha');
+ if(a==='addref')toast('Se añadiría una línea: marca, referencia y coste');
+ if(a==='fnew')toast('Se abriría una ficha nueva en blanco');
+ if(a==='newsal'){const ot=$('#so').value;SAL.push({id:'SAL-0'+(312+SAL.length-1),tec:$('#st').value,f:'04/12/2026',cli:$('#sc').value,ot:ot?+ot:null,veh:$('#sv').value,mot:$('#sm').value,h:$('#sh').value,ll:'',reg:'',km:null,st:'Programada'});toast('Salida programada');render()}
+ if(a==='newot')toast('Se abriría el formulario de OT con máquina, síntoma y prioridad');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-ot],[data-f]');if(t&&t.tagName!=='INPUT')t.click()}});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='fst'){fSt=t.value;render()}
+ if(t.dataset.chk!=null){OT.find(x=>x.id===selOT).chk[+t.dataset.chk][1]=t.checked?1:0}
+ if(t.id==='ok'){offer.k=t.value;if(offer.k==='Máquina nueva'&&!offer.maq)offer.maq=31800;render()}
+ if(t.id==='oc'){offer.cli=t.value}
+ if(t.id==='oadd'&&t.value){const i=offer.lines.findIndex(l=>l[0]===t.value);if(i>-1)offer.lines[i][1]++;else offer.lines.push([t.value,1]);render()}
+ if(t.dataset.qty!=null){offer.lines[+t.dataset.qty][1]=Math.max(1,+t.value||1);render()}
+ if(t.id==='oh'){offer.hrs=Math.max(0,+t.value||0);render()}
+ if(t.id==='od'){offer.dto=Math.min(50,Math.max(0,+t.value||0));render()}
+ if(t.id==='omp'){offer.maq=Math.max(0,+t.value||0);render()}
+ if(t.id==='om'){offer.mdesc=t.value}
+ if(t.dataset.km!=null){SAL[+t.dataset.km].km=Math.max(0,+t.value||0)}
+ if(t.dataset.up&&t.files.length){const o=src(ficha.kind,ficha.id);for(const fl of t.files)o.img.push({n:fl.name,src:URL.createObjectURL(fl)});toast(`${t.files.length} imagen(es) añadida(s)`);render()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='mq'){mq_=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const n=$('#mq');n.focus();n.setSelectionRange(pos,pos);return}
+ if(e.target.id==='q'||e.target.id==='hsearch'){q=e.target.value.toLowerCase();if(e.target.id==='hsearch'&&view!=='ordenes'){location.hash='ordenes';return}const pos=e.target.selectionStart;render();const n=$('#'+e.target.id);if(n){n.focus();n.setSelectionRange(pos,pos)}}
+});
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
