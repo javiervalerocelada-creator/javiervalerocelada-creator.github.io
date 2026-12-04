@@ -132,6 +132,27 @@ dt{color:var(--mut)}dd{margin:0}
 .pf{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:14px;flex-wrap:wrap}
 .qr{display:grid;justify-items:center;font-size:11px;color:#59636e}.qr svg{width:64px;height:64px}
 .btn[disabled]{opacity:.5;cursor:default}
+.mov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px}
+.phone{width:360px;max-width:100%;height:720px;border:10px solid #1f2328;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.pst{display:flex;justify-content:space-between;font-size:12px;padding:4px 16px;background:var(--hdr);color:#fff}
+.ahd{background:var(--hdr);color:#fff;font-weight:600;padding:6px 16px 10px}
+.abody{flex:1;overflow-y:auto;padding:12px 14px;background:var(--soft)}
+.anav{display:flex;border-top:1px solid var(--line)}.anav button{flex:1;border:0;background:var(--bg);padding:12px;cursor:pointer;min-height:48px}.anav button.on{color:var(--acc);font-weight:600}
+.ah2{font-size:19px;font-weight:600;line-height:1.25}.asub{color:var(--mut);font-size:13px;margin-bottom:10px}
+.alab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.acard{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.acard.run{border-color:var(--ok);display:flex;justify-content:space-between;align-items:center;color:var(--ok);font-weight:600}
+.acard.ok2{color:var(--ok);font-weight:600;cursor:default}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.am{color:var(--mut);font-size:13px}
+.aback{border:0;background:none;color:var(--acc);padding:4px 0;cursor:pointer;min-height:36px}
+.abig{display:block;width:100%;min-height:52px;border:0;border-radius:10px;background:var(--ok);color:#fff;font-size:16px;font-weight:600;margin:10px 0 6px;cursor:pointer;padding:14px}
+.abig.sec{background:var(--bg);color:var(--acc);border:1px solid var(--acc)}.abig.stop{background:var(--bad)}.abig[disabled]{opacity:.5}
+.ain{width:100%;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.tl div{border-top:3px solid var(--line);padding-top:4px;font-size:12px;color:var(--mut)}.tl div.ok{border-color:var(--ok)}.tl b{display:block;font-size:16px;color:var(--ink)}
+.tbig{font-size:40px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;color:var(--ok);margin-top:6px}
+.sigc{width:100%;height:120px;background:#fff;border:1px dashed var(--mut);border-radius:8px;touch-action:none;margin-bottom:6px}
+@media(max-width:1000px){.mov{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:320px}
 .toast.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -168,6 +189,8 @@ time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 van:'<path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
 bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/>',
 note:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+fleet:'<path d="M1 15V8h10v7M11 11h4l3 3v1h-7"/><circle cx="5" cy="16" r="1.6"/><circle cx="15" cy="16" r="1.6"/><path d="M19 6h4M21 4v4"/>',
 tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
 truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'
@@ -178,6 +201,8 @@ const VIEWS=[
  ['ordenes','Órdenes de trabajo','list','Taller'],
  ['tablero','Tablero de reparaciones','board','Taller'],
  ['salidas','Salidas de mecánicos','van','Taller'],
+ ['flota','Flota de vehículos','fleet','Taller'],
+ ['movil','App del mecánico','phone','Taller'],
  ['maquinas','Máquinas','mach','Taller'],
  ['piezas','Inventario de piezas','box','Recambios'],
  ['pedidos','Pedidos a proveedor','cart','Recambios'],
@@ -254,6 +279,15 @@ const SAL=[
  {id:'SAL-0311',tec:'Ana G.',f:'04/12/2026',cli:'Logística Henares S.L.',ot:1047,veh:'Furgoneta 9037-MBC',mot:'Prueba de batería in situ',h:'07:45',ll:'08:30',reg:'10:20',km:64,st:'Regresado'}
 ];
 const AG={'Raúl P.':['Talleres Moreno','—','Autos Getafe (revisión)','Montajes Vallecas','—'],'Ana G.':['Áridos del Jarama (12.000 h)','Áridos del Jarama','—','Logística Henares','Frío Centro'],'Luis M.':['—','Eventos Madrid Sur','—','—','Autos Getafe (UNE-EN 1493)']};
+const FL=[
+ {mat:'4821-LKM',mod:'Ford Transit Custom 2.0 TDCi',tipo:'Furgoneta taller',km:86420,itv:'14/03/2027',seg:'30/06/2027',rev:90000,asig:'Luis M.',l100:7.8,mant:[['12/09/2026','Aceite, filtros y pastillas',318],['03/04/2026','Neumáticos delanteros',236]]},
+ {mat:'9037-MBC',mod:'Citroën Jumpy 1.5 BlueHDi',tipo:'Furgoneta taller',km:54210,itv:'02/12/2026',seg:'15/01/2027',rev:60000,asig:'Raúl P.',l100:6.4,mant:[['21/07/2026','Revisión 50.000 km',284]]},
+ {mat:'1288-MKZ',mod:'Iveco Daily 72C con plataforma',tipo:'Camión portamáquinas',km:132900,itv:'20/05/2027',seg:'31/03/2027',rev:135000,asig:'—',l100:13.5,mant:[['02/10/2026','Revisión plataforma y cabrestante',540],['15/05/2026','ITV y tacógrafo',190]]},
+ {mat:'7765-LZP',mod:'Dacia Dokker Van 1.5 dCi',tipo:'Vehículo de apoyo',km:148300,itv:'09/01/2027',seg:'09/01/2027',rev:150000,asig:'Ana G.',l100:5.6,mant:[['18/08/2026','Embrague',690]]}
+];
+const flOf=v=>FL.find(x=>v&&v.includes(x.mat));
+let selFl=null, appTec='Raúl P.', appScr=['hoy'], tmr=null, kmIn='';
+const days=t=>Math.round((pd(t)-pd('04/12/2026'))/864e5);
 const SST=['Programada','En ruta','En cliente','Regresado'];
 const SPC={'Programada':'s-new','En ruta':'s-wait','En cliente':'s-rep','Regresado':'s-done'};
 let ficha=null;
@@ -546,20 +580,82 @@ function vFacturas(){
  <h3>Para la contabilidad (siguiente fase)</h3><p class="note" style="margin:0">Cada línea ya lleva su tipo: recambios → 700, mano de obra y desplazamiento → 705, IVA → 477, cliente → 430. Falta decidir cómo se contabiliza.</p></aside>`})():''}</div>
  <p class="note">Numeración correlativa por serie y año. Una factura emitida no se borra: se corrige con una rectificativa. Cada alta se registraría en VERI*FACTU (registro firmado y QR); en el mockup ese envío es simulado.</p>`;
 }
-const R={albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
+function flEstado(v){const x=SAL.find(z=>flOf(z.veh)===v&&(z.st==='En ruta'||z.st==='En cliente'));return x?['En ruta · '+x.tec,'s-wait']:v.km>=v.rev?['Revisión pendiente','s-bad']:['Disponible','s-done']}
+function flAvisos(v){const a=[];const di=days(v.itv),ds=days(v.seg);if(di<=30)a.push(di<0?`ITV caducada (${v.itv})`:di===0?'ITV vence hoy':`ITV en ${di} días`);if(ds<=45)a.push(`Seguro vence el ${v.seg}`);if(v.rev-v.km<=3000)a.push(v.km>=v.rev?'Revisión pasada de km':`Revisión en ${(v.rev-v.km).toLocaleString('es-ES')} km`);return a}
+function vFlota(){
+ const av=FL.flatMap(v=>flAvisos(v).map(t=>[v,t]));
+ const kmS=SAL.reduce((s,x)=>s+(x.km||0),0);
+ const v=selFl&&FL.find(x=>x.mat===selFl);
+ return head('Flota de vehículos','Taller · Furgonetas de asistencia y camión portamáquinas','<button class="btn go" data-act="flnew">+ Vehículo</button>')+
+ `<div class="kpis"><div class="kpi"><b>${FL.length}</b><span>Vehículos</span></div><div class="kpi"><b>${FL.filter(x=>flEstado(x)[0].startsWith('En ruta')).length}</b><span>En ruta ahora</span></div><div class="kpi"><b style="color:var(--bad)">${av.length}</b><span>Avisos de ITV, seguro y revisiones</span></div><div class="kpi"><b>${kmS} km</b><span>Recorridos en salidas registradas</span></div></div>
+ ${av.length?`<div class="box" style="margin-bottom:14px"><h2>Avisos</h2><div class="in">${av.map(([v,t])=>`<div style="padding:3px 0"><span class="lowtxt">${t}</span> · ${v.mat} ${v.mod}</div>`).join('')}</div></div>`:''}
+ <div class="split ${v?'open':''}"><div class="scroll"><table class="stack"><thead><tr><th>Matrícula</th><th>Vehículo</th><th>Tipo</th><th class="r">Km</th><th>ITV</th><th>Seguro</th><th class="r">Próx. revisión</th><th>Asignado</th><th>Estado</th></tr></thead><tbody>
+ ${FL.map(x=>{const e=flEstado(x);return `<tr data-fl="${x.mat}" class="${selFl===x.mat?'sel':''}"><td class="id">${x.mat}</td><td>${x.mod}</td><td>${x.tipo}</td><td class="r">${x.km.toLocaleString('es-ES')}</td><td class="${days(x.itv)<=30?'lowtxt':''}">${x.itv}</td><td>${x.seg}</td><td class="r">${x.rev.toLocaleString('es-ES')} km</td><td>${x.asig}</td><td><span class="pill ${e[1]}">${e[0]}</span></td></tr>`}).join('')}
+ </tbody></table></div>${v?flPanel(v):''}</div>
+ <p class="note">El cuentakilómetros se actualiza solo con los km que el mecánico marca en la app al volver de cada salida.</p>`;
+}
+function flPanel(v){const sl=SAL.filter(x=>flOf(x.veh)===v);const gm=v.mant.reduce((s,m)=>s+m[2],0);
+ return `<aside class="det"><button class="x" data-act="flclose" aria-label="Cerrar">×</button><span class="id">${v.mat}</span><h2>${v.mod}</h2><span class="pill ${flEstado(v)[1]}">${flEstado(v)[0]}</span>
+ <h3>Datos</h3><dl><dt>Tipo</dt><dd>${v.tipo}</dd><dt>Kilómetros</dt><dd>${v.km.toLocaleString('es-ES')} km</dd><dt>Consumo medio</dt><dd>${String(v.l100).replace('.',',')} l/100 km</dd><dt>ITV</dt><dd>${v.itv}</dd><dt>Seguro</dt><dd>${v.seg}</dd><dt>Asignado a</dt><dd>${v.asig}</dd></dl>
+ ${flAvisos(v).length?`<h3>Avisos</h3>${flAvisos(v).map(t=>`<div class="lowtxt">${t}</div>`).join('')}`:''}
+ <h3>Mantenimientos del vehículo</h3><div class="scroll"><table><thead><tr><th>Fecha</th><th>Trabajo</th><th class="r">Coste</th></tr></thead><tbody>${v.mant.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td class="r">${eur(m[2])}</td></tr>`).join('')}</tbody></table></div>
+ <h3>Últimas salidas</h3>${sl.map(x=>`<div>${x.id} · ${x.f} · ${x.tec} · ${x.cli}${x.km?' · '+x.km+' km':''}</div>`).join('')||'<p class="note" style="margin:0">Sin salidas registradas.</p>'}
+ <div class="bar" style="margin-top:12px"><button class="btn" data-act="flmant">+ Mantenimiento</button><button class="btn" data-act="flfuel">+ Repostaje</button></div></aside>`}
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtT=ms=>{const t=Math.floor(ms/1000);return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')};
+function appBody(){
+ const mis=SAL.filter(x=>x.tec===appTec&&x.f==='04/12/2026');const ots=OT.filter(o=>o.tec===appTec&&o.st!=='done');
+ const [sc,arg]=appScr;
+ if(sc==='hoy')return `<div class="ah2">Hola, ${appTec.split(' ')[0]}</div><div class="asub">Viernes 4 de diciembre</div>
+  ${tmr?`<div class="acard run" data-app="ot:${tmr.ot}">Trabajando en OT #${tmr.ot}<b id="tmr">${fmtT(Date.now()-tmr.t)}</b></div>`:''}
+  <div class="alab">Mis salidas de hoy</div>${mis.map(x=>`<div class="acard" data-app="sal:${SAL.indexOf(x)}"><div class="arow"><b>${x.cli}</b><span class="pill ${SPC[x.st]}">${x.st}</span></div><div class="am">${x.h} · ${x.mot}</div><div class="am">${x.veh}</div></div>`).join('')||'<div class="am">Sin salidas.</div>'}
+  <div class="alab">Mis órdenes de trabajo</div>${ots.map(o=>`<div class="acard" data-app="ot:${o.id}"><div class="arow"><b>#${o.id}</b>${pill(o.st)}</div><div>${o.t}</div><div class="am">${mq(o.mq).mod} · ${o.hrs} h de ${o.est} h</div></div>`).join('')||'<div class="am">Sin OT asignadas.</div>'}`;
+ if(sc==='sal'){const x=SAL[arg];const v=flOf(x.veh);
+  const step={'Programada':['Iniciar salida','Se guarda la hora de salida y los km del vehículo.',1],'En ruta':['He llegado al cliente','Se guarda la hora de llegada.',0],'En cliente':['Regreso al taller','Indica los km del cuentakilómetros al volver.',1]}[x.st];
+  return `<button class="aback" data-app="hoy">‹ Hoy</button><div class="ah2">${x.cli}</div><div class="asub">${x.id} · ${x.mot}</div>
+  <div class="acard"><div class="tl">${['Salida','Llegada','Regreso'].map((l,i)=>`<div class="${[x.h&&x.st!=='Programada',x.ll,x.reg][i]?'ok':''}"><span>${l}</span><b>${[x.st!=='Programada'?x.h:'—',x.ll||'—',x.reg||'—'][i]}</b></div>`).join('')}</div>
+  <div class="am">${x.veh}${v?' · '+v.km.toLocaleString('es-ES')+' km':''}${x.km?' · recorridos '+x.km+' km':''}</div></div>
+  ${step?`${step[2]?`<label class="alab" for="akm">Cuentakilómetros ${x.st==='Programada'?'al salir':'al volver'}</label><input id="akm" class="ain" type="number" inputmode="numeric" value="${kmIn||(v?v.km+(x.st==='En cliente'?(x.km0?0:0):0):'')}">`:''}
+  <button class="abig" data-act="appstep">${step[0]}</button><div class="am" style="text-align:center">${step[1]}</div>`:'<div class="acard ok2">Salida cerrada. Gracias.</div>'}
+  ${x.ot?`<button class="abig sec" data-app="ot:${x.ot}">Abrir OT #${x.ot}</button>`:''}`;}
+ if(sc==='ot'){const o=OT.find(z=>z.id===+arg);const m=mq(o.mq);const on=tmr&&tmr.ot===o.id;
+  return `<button class="aback" data-app="hoy">‹ Hoy</button><div class="ah2">#${o.id} ${o.t}</div><div class="asub">${m.mod} · ${m.cli}</div>
+  <div class="acard"><div class="arow"><span>Horas imputadas</span><b>${String(o.hrs).replace('.',',')} h / ${o.est} h</b></div>
+  ${on?`<div class="tbig" id="tmr">${fmtT(Date.now()-tmr.t)}</div><button class="abig stop" data-act="tstop">Parar y guardar horas</button>`:`<button class="abig" data-act="tstart" ${tmr?'disabled':''}>Empezar a trabajar</button>${tmr?`<div class="am">Ya hay un cronómetro en marcha en la OT #${tmr.ot}.</div>`:''}`}
+  <div class="arow" style="margin-top:8px;gap:8px"><input id="ahr" class="ain" type="number" step=".25" min=".25" placeholder="Horas a mano" aria-label="Horas a mano"><button class="btn" data-act="addh">Añadir</button></div></div>
+  <div class="alab">Tareas</div><div class="acard chk">${o.chk.map((c,i)=>`<label><input type="checkbox" data-achk="${o.id}:${i}" ${c[1]?'checked':''}> ${c[0]}</label>`).join('')}</div>
+  <div class="alab">Fotos</div><label class="abig sec" style="display:block;text-align:center">Hacer foto<input type="file" accept="image/*" capture="environment" data-aphoto="${o.id}" style="display:none"></label>${o.ph?`<div class="am">${o.ph} foto(s) adjuntas a la OT.</div>`:''}
+  <div class="alab">Firma del cliente</div><canvas id="sig" class="sigc" width="300" height="120" aria-label="Firma"></canvas><div class="arow" style="gap:8px"><button class="btn" data-act="sigclr">Borrar</button><button class="btn go" data-act="sigok">Guardar firma</button></div>`;}
+}
+function vMovil(){
+ return head('App del mecánico','Taller · Aplicación para el móvil de los técnicos')+
+ `<div class="mov"><div><div class="bar"><label for="atec" style="font-weight:600">Ver como</label><select id="atec">${TEC.map(t=>`<option ${t===appTec?'selected':''}>${t}</option>`).join('')}</select></div>
+ <div class="phone"><div class="pst"><span>${hm()}</span><span>4G ▮▮▮ 82%</span></div><div class="ahd">Taller · App de campo</div><div class="abody" id="abody">${appBody()}</div>
+ <div class="anav"><button data-app="hoy" class="${appScr[0]==='hoy'?'on':''}">Hoy</button><button data-act="appsync">Sincronizar</button></div></div></div>
+ <div class="box" style="align-self:start"><h2>Cómo funciona</h2><div class="in">
+ <p style="margin-top:0">Es una aplicación web que el mecánico instala en el móvil desde el navegador (Android o iPhone), con su usuario de OpenProject.</p>
+ <ul style="padding-left:1.2em;margin:0 0 10px"><li><b>Salidas:</b> un botón por paso (salir, llegar, volver). Guarda la hora real y los km del vehículo; al volver, los km se suman a la ficha de la furgoneta.</li>
+ <li><b>Horas de trabajo:</b> cronómetro por OT o horas a mano. Se guardan como registro de tiempo de OpenProject en la OT, y salen en el parte de horas y en el albarán.</li>
+ <li><b>En el cliente:</b> tareas de la OT, fotos de la avería y firma del cliente, que firma el albarán.</li>
+ <li><b>Sin cobertura:</b> lo marcado se guarda en el móvil y se envía al recuperar la conexión.</li></ul>
+ <p class="note" style="margin:0">Prueba aquí: abre la salida de Talleres Moreno y pulsa los botones. Los cambios se ven en Salidas, Flota, Órdenes de trabajo y Partes de horas.</p></div></div></div>`;
+}
+const R={flota:vFlota,movil:vMovil,albaranes:vAlbaranes,facturas:vFacturas,salidas:vSalidas,articulos:vArticulos,clientes:vClientes,proveedores:vProveedores,inicio:vInicio,ordenes:vOrdenes,tablero:vTablero,maquinas:vMaquinas,piezas:vPiezas,pedidos:vPedidos,ofertas:vOfertas,horas:vHoras};
 offer.maq=0;offer.mdesc='Carretilla diésel 3,0 t, mástil triple 4,7 m';
 function render(){nav();$('#main').innerHTML=R[view]();}
-function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
+function route(){const h=location.hash.slice(1);const nv=R[h]?h:'inicio';if(ficha&&!['articulos','clientes','proveedores'].includes(nv))ficha=null;if(selFl&&nv!=='flota')selFl=null;if(docSel&&!((docSel[0]==='a'&&nv==='albaranes')||(docSel[0]==='f'&&nv==='facturas')))docSel=null;view=nv;render();$('#main').scrollTop=0}
 function nextOf(){return 'OF-2026-0'+(61+OF.length)}
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
+ const t=e.target.closest('[data-app],[data-fl],[data-doc],[data-ot],[data-act],[data-go],[data-pedir],[data-recv],[data-del],[data-f],[data-ftab],[data-imain],[data-idel],[data-sal]');if(!t)return;
  if(t.dataset.pedir!=null||t.dataset.recv!=null){}else if(t.dataset.f){const [k,id]=t.dataset.f.split(':');ficha={kind:k,id};ftab='datos';if(t.dataset.goart){location.hash='articulos'}else render();return}
+ if(t.dataset.app){const [k,v]=t.dataset.app.split(':');appScr=[k,v];kmIn='';render();return}
+ if(t.dataset.fl){selFl=t.dataset.fl;render();return}
  if(t.dataset.doc){if(e.target.closest('input'))return;const [k,id]=t.dataset.doc.split(':');docSel=[k,id];render();return}
  if(t.dataset.ftab){ftab=t.dataset.ftab;render();return}
  if(t.dataset.imain){const o=src(ficha.kind,ficha.id);const [im]=o.img.splice(+t.dataset.imain,1);o.img.unshift(im);render();return}
  if(t.dataset.idel){const o=src(ficha.kind,ficha.id);o.img.splice(+t.dataset.idel,1);render();return}
  if(t.dataset.sal){const x=SAL[+t.dataset.sal];const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  if(x.st==='Programada'){x.st='En ruta';x.h=hm}else if(x.st==='En ruta'){x.st='En cliente';x.ll=hm}else if(x.st==='En cliente'){if(!x.km){toast('Indica los km antes de cerrar la salida');return}x.st='Regresado';x.reg=hm}
+  if(x.st==='Programada'){x.st='En ruta';x.h=hm}else if(x.st==='En ruta'){x.st='En cliente';x.ll=hm}else if(x.st==='En cliente'){if(!x.km){toast('Indica los km antes de cerrar la salida');return}x.st='Regresado';x.reg=hm;const fv=flOf(x.veh);if(fv)fv.km+=x.km}
   toast(`${x.id}: ${x.st} a las ${hm}`);render();return}
  if(t.dataset.go){location.hash=t.dataset.go;return}
  if(t.dataset.ot){selOT=+t.dataset.ot;if(view!=='ordenes'){location.hash='ordenes'}else render();return}
@@ -572,6 +668,19 @@ document.addEventListener('click',e=>{
  if(a==='toofer'){const o=OT.find(x=>x.id===selOT);offer={k:'Recambios',cli:mq(o.mq).cli,lines:o.pz.map(l=>[...l]),hrs:o.est,dto:0,maq:0,mdesc:offer.mdesc};location.hash='ofertas'}
  if(a==='saveof'){const sub=offer.lines.reduce((s,[id,n])=>s+pz(id).v*n,0)+(offer.k==='Máquina nueva'?offer.maq:0)+offer.hrs*HR;OF.push({id:nextOf(),k:offer.k,cli:offer.cli,ref:offer.k==='Máquina nueva'?offer.mdesc:'Recambios y mano de obra',imp:sub*(1-offer.dto/100),st:'Borrador'});toast('Oferta guardada como borrador');render()}
  if(a==='reorder'){let n=0;P.filter(low).forEach(p=>{if(!PED.some(d=>d.st!=='Recibido'&&d.lin.some(l=>l[0]===p.id))){PED.unshift({id:'PED-2026-'+(119+n),pv:p.pv,f:'04/12/2026',lin:[[p.id,p.min*2-p.st]],st:'Borrador',ent:'—',ot:null});n++}});toast(n?`${n} pedidos en borrador`:'Todo lo bajo mínimo ya está pedido');location.hash='pedidos';render()}
+ if(a==='flclose'){selFl=null;render()}
+ if(a==='flnew'||a==='flmant'||a==='flfuel')toast(a==='flfuel'?'Se registraría litros, importe y km del repostaje':a==='flmant'?'Se registraría fecha, trabajo, taller y coste':'Se abriría la ficha de vehículo en blanco');
+ if(a==='appsync')toast('Todo sincronizado con OpenProject');
+ if(a==='appstep'){const x=SAL[+appScr[1]];const v=flOf(x.veh);const k=+($('#akm')||{}).value||0;
+  if(x.st==='Programada'){x.st='En ruta';x.h=hm();x.km0=k||(v&&v.km);toast('Salida iniciada a las '+x.h)}
+  else if(x.st==='En ruta'){x.st='En cliente';x.ll=hm();toast('Llegada registrada a las '+x.ll)}
+  else if(x.st==='En cliente'){const k0=x.km0||(v&&v.km)||0;if(!k||k<k0){toast(`Los km al volver deben ser ${k0.toLocaleString('es-ES')} o más`);return}x.km=k-k0;x.st='Regresado';x.reg=hm();if(v)v.km=k;toast(`Regreso: ${x.km} km recorridos`)}
+  kmIn='';render()}
+ if(a==='tstart'){tmr={ot:+appScr[1],t:Date.now()};render()}
+ if(a==='tstop'){const o=OT.find(z=>z.id===tmr.ot);const h=Math.max(.25,Math.round((Date.now()-tmr.t)/9e5)/4);o.hrs=+(o.hrs+h).toFixed(2);tmr=null;toast(`${String(h).replace('.',',')} h imputadas a la OT #${o.id}`);render()}
+ if(a==='addh'){const h=+$('#ahr').value;if(!(h>0)){toast('Indica las horas');return}const o=OT.find(z=>z.id===+appScr[1]);o.hrs=+(o.hrs+h).toFixed(2);toast(`${String(h).replace('.',',')} h añadidas a la OT #${o.id}`);render()}
+ if(a==='sigclr'){const c=$('#sig');c.getContext('2d').clearRect(0,0,c.width,c.height);c._n=0}
+ if(a==='sigok'){const c=$('#sig');if(!c._n){toast('El cliente tiene que firmar primero');return}const id=+appScr[1];const al=ALB.find(z=>z.ot===id&&!z.fir);if(al){al.fir=1;toast(`Firma guardada en ${al.id}`)}else toast('Firma guardada en la OT; pasará al albarán al generarlo');}
  if(a==='dclose'){docSel=null;render()}
  if(a==='pdf')toast('Se generaría el PDF con la plantilla de la empresa');
  if(a==='mail')toast('Se enviaría al correo del cliente con el PDF adjunto');
@@ -592,6 +701,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-ot],[data-f]');if(t&&t.tagName!=='INPUT')t.click()}});
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='atec'){appTec=t.value;appScr=['hoy'];render();return}
+ if(t.id==='akm'){kmIn=t.value}
+ if(t.dataset.achk){const [o,i]=t.dataset.achk.split(':');OT.find(z=>z.id===+o).chk[+i][1]=t.checked?1:0;return}
+ if(t.dataset.aphoto&&t.files.length){const o=OT.find(z=>z.id===+t.dataset.aphoto);o.ph=(o.ph||0)+t.files.length;toast('Foto adjuntada a la OT');render();return}
  if(t.dataset.sa){t.checked?selAlb.add(t.dataset.sa):selAlb.delete(t.dataset.sa);render();return}
  if(t.id==='fst'){fSt=t.value;render()}
  if(t.dataset.chk!=null){OT.find(x=>x.id===selOT).chk[+t.dataset.chk][1]=t.checked?1:0}
@@ -610,6 +723,11 @@ document.addEventListener('input',e=>{
  if(e.target.id==='mq'){mq_=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const n=$('#mq');n.focus();n.setSelectionRange(pos,pos);return}
  if(e.target.id==='q'||e.target.id==='hsearch'){q=e.target.value.toLowerCase();if(e.target.id==='hsearch'&&view!=='ordenes'){location.hash='ordenes';return}const pos=e.target.selectionStart;render();const n=$('#'+e.target.id);if(n){n.focus();n.setSelectionRange(pos,pos)}}
 });
+setInterval(()=>{const e=$('#tmr');if(e&&tmr)e.textContent=fmtT(Date.now()-tmr.t)},1000);
+let drw=null;
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='sig')return;const c=e.target,r=c.getBoundingClientRect(),g=c.getContext('2d');g.lineWidth=2.5;g.lineCap='round';g.strokeStyle='#1f2328';g.beginPath();g.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);drw={c,g,r};c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drw)return;const {c,g,r}=drw;g.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);g.stroke();c._n=(c._n||0)+1});
+document.addEventListener('pointerup',()=>{drw=null});
 window.addEventListener('hashchange',route);
 route();
 }
